@@ -46,13 +46,11 @@
         </div>
         <span class="mode-label" id="mode-label">EXPLORAÇÃO</span>
         <button class="text-button exit-button" id="back-menu" type="button">SAIR</button>
-        <button class="pause-button notebook-button" id="notebook-button" type="button" aria-label="Abrir caderno de investigação"><span>✎</span> CADERNO</button>
         <button class="pause-button" id="pause-button" type="button" aria-label="Pausar jogo"><span>Ⅱ</span> PAUSAR</button>
       </header>
 
       <section class="scene" id="scene" aria-label="Cenário atual">
         <div class="scene-overlay"></div>
-        <div class="scene-hotspots" id="scene-hotspots"></div>
         <p class="scene-placeholder is-hidden" id="scene-placeholder"></p>
         <img class="character-sprite is-hidden" id="character-sprite" alt="">
         <div class="scene-location-tag" id="scene-location-tag">RECEPÇÃO</div>
@@ -78,7 +76,6 @@
             <button class="close-dialogue" id="close-dialogue" type="button">FECHAR CONVERSA <span>×</span></button>
           </div>
           <p class="dialogue-text" id="dialogue-text"></p>
-          <div class="dialogue-choices is-hidden" id="dialogue-choices" aria-label="Opções de resposta"></div>
           <div class="dialogue-footer">
             <span class="dialogue-hint">HOTEL BELLADONNA</span>
             <button class="next-button" id="next-dialogue" type="button">PRÓXIMA FALA <span>→</span></button>
@@ -97,23 +94,6 @@
         <span class="pause-tip">ATALHO: ESC</span>
       </div>
     </section>
-
-    <section class="notebook-overlay is-hidden" id="notebook-overlay" role="dialog" aria-modal="true" aria-label="Caderno de investigação">
-      <div class="notebook-card">
-        <header class="notebook-head">
-          <div>
-            <p class="notebook-kicker">HOTEL BELLADONNA</p>
-            <h2>Caderno do investigador</h2>
-          </div>
-          <button class="text-button notebook-close" id="notebook-close" type="button">FECHAR <span>×</span></button>
-        </header>
-        <nav class="notebook-tabs" id="notebook-tabs" role="tablist" aria-label="Seções do caderno"></nav>
-        <div class="notebook-content" id="notebook-content"></div>
-        <span class="pause-tip">ATALHOS: C OU ESC</span>
-      </div>
-    </section>
-
-    <div class="toast is-hidden" id="toast" role="status" aria-live="polite"></div>
   </main>
 </body>
 </html>
