@@ -299,12 +299,14 @@ function dormir() {
   elementos.texto.textContent = 'O investigador apaga a luz e se deita. O cansaço vence pouco a pouco, enquanto a chuva continua a bater nas vidraças. Algumas horas depois, vozes e passos apressados no corredor interrompem o silêncio.';
   elementos.continuar.textContent = 'ACORDAR →';
   elementos.continuar.disabled = false;
+  elementos.fecharDialogo.disabled = true;
   atualizarObjetivo();
   // A próxima fala leva diretamente à sequência cinematográfica.
 }
 
 function voltarAoMenu() {
   window.clearTimeout(temporizadorCinematic);
+  encerrarDialogo();
   elementos.overlayPausa.classList.add('is-hidden');
   elementos.cinematic.classList.add('is-hidden');
   elementos.jogo.classList.add('is-hidden');
@@ -324,6 +326,7 @@ function carregarCena(idCena) {
   elementos.nomePainel.textContent = cena.nome;
   elementos.etiquetaCena.textContent = cena.nome.toLocaleUpperCase('pt-BR');
   elementos.placeholder.textContent = '';
+  elementos.personagem.onerror = null;
   elementos.personagem.classList.add('is-hidden');
   elementos.personagem.removeAttribute('src');
   elementos.cena.style.backgroundImage =
@@ -342,7 +345,6 @@ function carregarCena(idCena) {
 
   desenharNavegacao(cena.acessos);
   desenharAcoesDaCena(idCena);
-  fecharPainelDialogo();
 }
 
 function desenharNavegacao(acessos) {
@@ -418,6 +420,7 @@ function abrirPainelDialogo() {
 }
 
 function fecharPainelDialogo() {
+  if (noiteEncerrada && cenaAtual === 'quarto-investigacao') return;
   encerrarDialogo();
 }
 
@@ -466,7 +469,7 @@ function avancarDialogo() {
 function idDoPersonagem(nome) {
   return String(nome || '')
     .normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
 }
@@ -487,6 +490,7 @@ function exibirFala() {
   ];
 
   if (fala.sprite) {
+    elementos.personagem.onerror = null;
     elementos.personagem.src = fala.sprite;
     elementos.personagem.alt = fala.personagem || 'Personagem';
     elementos.personagem.classList.remove('is-hidden');
@@ -515,7 +519,7 @@ function exibirFala() {
 
 function animarFala(spritesFalando = []) {
   pararAnimacao();
-  if (!spritesFalando.length) return;
+  if (!Array.isArray(spritesFalando) || spritesFalando.length === 0) return;
   let quadro = 0;
   temporizadorAnimacao = window.setInterval(() => {
     const fala = dialogoAtual[indiceDialogo];
@@ -543,9 +547,11 @@ function encerrarDialogo() {
   elementos.continuar.textContent = 'PRÓXIMA FALA →';
   elementos.nomeFalante.textContent = '';
   elementos.texto.textContent = '';
+  elementos.personagem.onerror = null;
   elementos.personagem.classList.add('is-hidden');
   elementos.personagem.removeAttribute('src');
   elementos.continuar.disabled = true;
+  elementos.fecharDialogo.disabled = false;
 }
 
 elementos.entrar.addEventListener('click', entrarNoHotel);
