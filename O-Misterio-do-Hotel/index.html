@@ -46,6 +46,7 @@
         </div>
         <span class="mode-label" id="mode-label">EXPLORAÇÃO</span>
         <button class="text-button exit-button" id="back-menu" type="button">SAIR</button>
+        <button class="notebook-open-button" id="notebook-open" type="button">CADERNO</button>
         <button class="pause-button" id="pause-button" type="button" aria-label="Pausar jogo"><span>Ⅱ</span> PAUSAR</button>
       </header>
 
@@ -82,6 +83,30 @@
           </div>
         </div>
       </section>
+    </section>
+
+    <section class="notebook-overlay is-hidden" id="notebook-overlay" aria-label="Caderno de investigação">
+      <div class="notebook-card">
+        <div class="notebook-heading">
+          <div><p class="eyebrow">HOTEL BELLADONNA · 1936</p><h2>Caderno de investigação</h2></div>
+          <button class="notebook-close" id="notebook-close" type="button" aria-label="Fechar caderno">×</button>
+        </div>
+        <p class="notebook-intro">Registros, pistas e relações descobertas durante a investigação.</p>
+        <div class="notebook-tabs" role="tablist">
+          <button class="notebook-tab is-active" type="button" data-notebook-tab="clues">Pistas</button>
+          <button class="notebook-tab" type="button" data-notebook-tab="deductions">Deduções</button>
+        </div>
+        <div class="notebook-content" id="notebook-content"></div>
+        <div class="notebook-combine">
+          <p>ANALISAR RELAÇÃO ENTRE DUAS PISTAS</p>
+          <div class="notebook-selects">
+            <select id="notebook-clue-a" aria-label="Primeira pista"><option value="">Primeira pista</option></select>
+            <select id="notebook-clue-b" aria-label="Segunda pista"><option value="">Segunda pista</option></select>
+          </div>
+          <button class="notebook-analyze" id="notebook-analyze" type="button" disabled>ANALISAR</button>
+          <p class="notebook-feedback" id="notebook-feedback" aria-live="polite"></p>
+        </div>
+      </div>
     </section>
 
     <section class="pause-overlay is-hidden" id="pause-overlay" aria-label="Jogo pausado">
