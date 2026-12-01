@@ -554,12 +554,89 @@ function iniciarDialogo(idCena, idConversa) {
   exibirFala();
 }
 
+
+const registrosDeConversa = {
+  'recepcao:jaqueline': {
+    id: 'informacao-jaqueline',
+    titulo: 'Jaqueline — responsável pela recepção',
+    categoria: 'Informação de personagem',
+    descricao: 'Jaqueline é responsável pela recepção e informou que pode orientar sobre hóspedes, horários e serviços do hotel.',
+    origem: 'Conversa na recepção'
+  },
+  'salao:margaret': {
+    id: 'informacao-margaret',
+    titulo: 'Margaret — cantora',
+    categoria: 'Informação de personagem',
+    descricao: 'Margaret trabalha como cantora e se apresentará no salão. Ela contou que Camilo é seu companheiro e parceiro musical há bastante tempo.',
+    origem: 'Conversa no salão de baile'
+  },
+  'salao:camilo': {
+    id: 'informacao-camilo',
+    titulo: 'Camilo — trompetista',
+    categoria: 'Informação de personagem',
+    descricao: 'Camilo toca trompete e acompanha Margaret nas apresentações. Os dois trabalham juntos há anos.',
+    origem: 'Conversa no salão de baile'
+  },
+  'bar:sullivan': {
+    id: 'informacao-sullivan',
+    titulo: 'Sullivan — responsável pelo bar',
+    categoria: 'Informação de personagem',
+    descricao: 'Sullivan cuida do bar, serve as bebidas e organiza o balcão durante os eventos.',
+    origem: 'Conversa no bar'
+  },
+  'bar:thomas': {
+    id: 'informacao-thomas',
+    titulo: 'Thomas — garçom',
+    categoria: 'Informação de personagem',
+    descricao: 'Thomas trabalha como garçom e circula entre o salão e o bar durante os eventos.',
+    origem: 'Conversa no bar'
+  },
+  'corredor-servico:danni-donna': {
+    id: 'informacao-danni-donna',
+    titulo: 'Danni e Donna — equipe do hotel',
+    categoria: 'Informação de personagens',
+    descricao: 'Danni trabalha nas tarefas de apoio do hotel. Donna integra a equipe de limpeza e cuida dos quartos e espaços comuns.',
+    origem: 'Conversa no corredor de serviço'
+  },
+  'cozinha:snevak': {
+    id: 'informacao-snevak',
+    titulo: 'Snevak — chefe de cozinha',
+    categoria: 'Informação de personagem',
+    descricao: 'Snevak é o chefe de cozinha e coordena o cardápio, a equipe e os pedidos enviados aos hóspedes.',
+    origem: 'Conversa na cozinha'
+  },
+  'sala-funcionarios:matteo': {
+    id: 'informacao-matteo',
+    titulo: 'Matteo — responsável pela equipe',
+    categoria: 'Informação de personagem',
+    descricao: 'Matteo organiza o serviço, confere escalas e distribui tarefas entre os setores do hotel.',
+    origem: 'Conversa na sala dos funcionários'
+  },
+  'jardim:jassir': {
+    id: 'informacao-jassir',
+    titulo: 'Jassir — responsável pelo jardim',
+    categoria: 'Informação de personagem',
+    descricao: 'Jassir cuida das plantas e da área externa do Hotel Belladonna.',
+    origem: 'Conversa no jardim'
+  }
+};
+
+function registrarInformacaoDaConversa(chave) {
+  const informacao = registrosDeConversa[chave];
+  if (!informacao) return;
+  const resultado = investigacao.registrar(informacao);
+  if (resultado.nova && !elementos.caderno.classList.contains('is-hidden')) {
+    renderizarCaderno();
+  }
+}
+
 let chaveConversaAtual = null;
 
 function avancarDialogo() {
   if (!dialogoAtual.length) return;
   if (indiceDialogo + 1 >= dialogoAtual.length) {
     conversasConcluidas.add(chaveConversaAtual);
+    registrarInformacaoDaConversa(chaveConversaAtual);
     encerrarDialogo();
     desenharAcoesDaCena(cenaAtual);
     atualizarObjetivo();
