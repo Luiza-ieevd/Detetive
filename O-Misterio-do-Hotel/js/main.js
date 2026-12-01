@@ -341,6 +341,7 @@ function carregarCena(idCena) {
   elementos.etiquetaCena.textContent = cena.nome.toLocaleUpperCase('pt-BR');
   elementos.placeholder.textContent = '';
   elementos.personagem.onerror = null;
+  elementos.personagem.dataset.spritePath = '';
   elementos.personagem.classList.add('is-hidden');
   elementos.personagem.removeAttribute('src');
   elementos.cena.style.backgroundImage =
@@ -786,6 +787,7 @@ function encerrarDialogo() {
   elementos.nomeFalante.textContent = '';
   elementos.texto.textContent = '';
   elementos.personagem.onerror = null;
+  elementos.personagem.dataset.spritePath = '';
   elementos.personagem.classList.add('is-hidden');
   elementos.personagem.removeAttribute('src');
   elementos.continuar.disabled = true;
