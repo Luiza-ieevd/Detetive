@@ -80,8 +80,25 @@ export function combinar(idA, idB) {
 }
 
 export function adicionarRelacao(regra) {
-  if (!regra || !Array.isArray(regra.pistas) || regra.pistas.length !== 2 || !regra.deducao) {
-    throw new Error('Uma relação precisa de duas pistas e uma dedução.');
+  if (!regra || !Array.isArray(regra.pistas) || regra.pistas.length !== 2 ||
+      !regra.pistas.every(id => typeof id === 'string' && id.trim()) ||
+      regra.pistas[0].trim() === regra.pistas[1].trim() ||
+      !regra.deducao || typeof regra.deducao !== 'object' ||
+      typeof regra.deducao.id !== 'string' || !regra.deducao.id.trim()) {
+    throw new Error('Uma relação precisa de duas pistas diferentes e uma dedução identificada.');
   }
-  relacoes.push(regra);
+
+  const pistasNormalizadas = regra.pistas.map(id => id.trim());
+  const chave = [...pistasNormalizadas].sort().join('|');
+  const jaExiste = relacoes.some(item =>
+    [...item.pistas].sort().join('|') === chave
+  );
+  if (jaExiste) return false;
+
+  relacoes.push({
+    ...regra,
+    pistas: pistasNormalizadas,
+    deducao: { ...regra.deducao, id: regra.deducao.id.trim() }
+  });
+  return true;
 }
