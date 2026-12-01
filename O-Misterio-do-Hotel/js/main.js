@@ -463,21 +463,52 @@ function avancarDialogo() {
   exibirFala();
 }
 
+function idDoPersonagem(nome) {
+  return String(nome || '')
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
 function exibirFala() {
   const fala = dialogoAtual[indiceDialogo];
   if (!fala) return;
+
   abrirPainelDialogo();
   elementos.nomeFalante.textContent = fala.personagem || 'NARRAÇÃO';
   elementos.texto.textContent = fala.texto || '';
   elementos.continuar.disabled = false;
+
+  const id = idDoPersonagem(fala.personagem);
+  const personagensComSprite = [
+    'jaqueline', 'margaret', 'camilo', 'sullivan', 'thomas',
+    'danni', 'donna', 'snevak', 'matteo', 'jassir'
+  ];
 
   if (fala.sprite) {
     elementos.personagem.src = fala.sprite;
     elementos.personagem.alt = fala.personagem || 'Personagem';
     elementos.personagem.classList.remove('is-hidden');
     animarFala(fala.spriteFalando);
+  } else if (personagensComSprite.includes(id)) {
+    pararAnimacao();
+    const caminho = `assets/personagens/${id}/${id}falando.PNG`;
+
+    elementos.personagem.onerror = () => {
+      elementos.personagem.onerror = null;
+      elementos.personagem.src = `assets/personagens/${id}/${id}parada.PNG`;
+      elementos.personagem.onerror = () => {
+        elementos.personagem.classList.add('is-hidden');
+      };
+    };
+
+    elementos.personagem.src = caminho;
+    elementos.personagem.alt = fala.personagem;
+    elementos.personagem.classList.remove('is-hidden');
   } else {
     elementos.personagem.classList.add('is-hidden');
+    elementos.personagem.removeAttribute('src');
     pararAnimacao();
   }
 }
