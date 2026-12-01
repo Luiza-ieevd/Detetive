@@ -211,6 +211,7 @@ function iniciarPrimeiraNoite() {
   crimeRevelado = false;
   elementos.abrirCaderno.classList.add('is-hidden');
   investigacao.reiniciar();
+  interrogatorio.reiniciar();
   atualizarObjetivo();
   carregarCena('recepcao');
 }
@@ -886,13 +887,25 @@ elementos.continuarPausa.addEventListener('click', alternarPausa);
 elementos.menuPausa.addEventListener('click', voltarAoMenu);
 
 document.addEventListener('keydown', evento => {
-  if (evento.key === 'Enter' && !elementos.cinematic.classList.contains('is-hidden')) {
-    avancarCinematicCrime();
-    return;
-  }
-  if (evento.key === 'Enter' && elementos.overlayPausa.classList.contains('is-hidden') &&
-      !elementos.continuar.disabled && !elementos.jogo.classList.contains('is-hidden')) {
-    avancarDialogo();
+  if (evento.key === 'Enter') {
+    const alvo = evento.target;
+    const controleInterativo = alvo instanceof Element &&
+      alvo.closest('button, a, input, select, textarea, [contenteditable="true"]');
+
+    // Os próprios botões já avançam por clique/teclado. Evita executar a ação duas vezes.
+    if (controleInterativo) return;
+
+    // Não avance cenas ou diálogos enquanto uma janela estiver aberta.
+    if (!elementos.caderno.classList.contains('is-hidden') ||
+        !elementos.overlayPausa.classList.contains('is-hidden')) return;
+
+    if (!elementos.cinematic.classList.contains('is-hidden')) {
+      avancarCinematicCrime();
+      return;
+    }
+    if (!elementos.continuar.disabled && !elementos.jogo.classList.contains('is-hidden')) {
+      avancarDialogo();
+    }
   }
   if (evento.key === 'Escape' && !elementos.caderno.classList.contains('is-hidden')) { fecharCaderno(); return; }
   if (evento.key === 'Escape' && !elementos.jogo.classList.contains('is-hidden')) {
@@ -909,7 +922,7 @@ window.hotelGame = {
   avancarDialogo,
   dormir,
   cenarios,
-  locaisVisitados,
+  get locaisVisitados() { return locaisVisitados; },
   get andarSuperiorLiberado() { return andarSuperiorLiberado; },
   get crimeRevelado() { return crimeRevelado; },
   registrarPista: dados => {
