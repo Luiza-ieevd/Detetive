@@ -1,0 +1,79 @@
+// Sistema de investigação do Hotel Belladonna.
+// As relações entre pistas ficam declaradas separadamente para não inventar deduções
+// antes de a cronologia e o roteiro final estarem confirmados.
+
+const pistas = new Map();
+const deducoes = new Map();
+const relacoes = [];
+
+export function reiniciar() {
+  pistas.clear();
+  deducoes.clear();
+}
+
+export function registrar(pista) {
+  if (!pista || !pista.id) throw new Error('Toda pista precisa de um identificador.');
+  if (pistas.has(pista.id)) return { nova: false, pista: pistas.get(pista.id) };
+  const registro = Object.freeze({ ...pista, registradaEm: Date.now() });
+  pistas.set(registro.id, registro);
+  return { nova: true, pista: registro };
+}
+
+export function temPista(id) {
+  return pistas.has(id);
+}
+
+export function temPistas(ids = []) {
+  return ids.every(id => pistas.has(id));
+}
+
+export function listar() {
+  return [...pistas.values()];
+}
+
+export function listarDeducoes() {
+  return [...deducoes.values()];
+}
+
+export function obterPista(id) {
+  return pistas.get(id) || null;
+}
+
+export function registrarDeducao(deducao) {
+  if (!deducao || !deducao.id) throw new Error('Toda dedução precisa de um identificador.');
+  if (deducoes.has(deducao.id)) return { nova: false, deducao: deducoes.get(deducao.id) };
+  const registro = Object.freeze({ ...deducao, registradaEm: Date.now() });
+  deducoes.set(registro.id, registro);
+  return { nova: true, deducao: registro };
+}
+
+export function combinar(idA, idB) {
+  if (!idA || !idB || idA === idB) {
+    return { novaDedução: false, mensagem: 'Escolha duas pistas diferentes.' };
+  }
+  if (!pistas.has(idA) || !pistas.has(idB)) {
+    return { novaDedução: false, mensagem: 'Uma das pistas ainda não foi descoberta.' };
+  }
+  const regra = relacoes.find(item =>
+    (item.pistas.includes(idA) && item.pistas.includes(idB))
+  );
+  if (!regra) {
+    return {
+      novaDedução: false,
+      mensagem: 'Ainda não há uma relação confirmada entre essas duas informações. Continue investigando.'
+    };
+  }
+  const resultado = registrarDeducao(regra.deducao);
+  return {
+    novaDedução: resultado.nova,
+    deducao: resultado.deducao,
+    mensagem: resultado.nova ? 'Nova dedução registrada.' : 'Essa dedução já consta no caderno.'
+  };
+}
+
+export function adicionarRelacao(regra) {
+  if (!regra || !Array.isArray(regra.pistas) || regra.pistas.length !== 2 || !regra.deducao) {
+    throw new Error('Uma relação precisa de duas pistas e uma dedução.');
+  }
+  relacoes.push(regra);
+}
