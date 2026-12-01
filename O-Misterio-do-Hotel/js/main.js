@@ -1,4 +1,5 @@
 import { dialogos, obterDialogosDaCena } from './dialogos.js';
+import * as investigacao from './investigacao.js';
 
 const elementos = {
   menu: document.querySelector('#menu-screen'),
@@ -32,7 +33,15 @@ const elementos = {
   overlayPausa: document.querySelector('#pause-overlay'),
   continuarPausa: document.querySelector('#resume-button'),
   menuPausa: document.querySelector('#pause-menu-button'),
-  fecharDialogo: document.querySelector('#close-dialogue')
+  fecharDialogo: document.querySelector('#close-dialogue'),
+  abrirCaderno: document.querySelector('#notebook-open'),
+  caderno: document.querySelector('#notebook-overlay'),
+  fecharCaderno: document.querySelector('#notebook-close'),
+  conteudoCaderno: document.querySelector('#notebook-content'),
+  pistaA: document.querySelector('#notebook-clue-a'),
+  pistaB: document.querySelector('#notebook-clue-b'),
+  analisarPistas: document.querySelector('#notebook-analyze'),
+  retornoAnalise: document.querySelector('#notebook-feedback')
 };
 
 const cenarios = {
@@ -183,6 +192,7 @@ let conversasConcluidas = new Set();
 let andarSuperiorLiberado = false;
 let noiteEncerrada = false;
 let crimeRevelado = false;
+let abaCadernoAtual = 'clues';
 
 function entrarNoHotel() {
   elementos.menu.classList.add('is-leaving');
@@ -198,6 +208,7 @@ function iniciarPrimeiraNoite() {
   andarSuperiorLiberado = false;
   noiteEncerrada = false;
   crimeRevelado = false;
+  investigacao.reiniciar();
   atualizarObjetivo();
   carregarCena('recepcao');
 }
@@ -406,11 +417,101 @@ function desenharAcoesDaCena(idCena) {
   }
 
   if (idCena === 'quarto-camilo') {
-    const aviso = document.createElement('span');
-    aviso.className = 'action-note';
-    aviso.textContent = 'A investigação começa agora.';
-    elementos.acoes.appendChild(aviso);
+    const examinar = document.createElement('button');
+    examinar.type = 'button';
+    examinar.className = 'action-button action-button-primary';
+    examinar.textContent = 'Examinar o local do crime';
+    examinar.addEventListener('click', examinarLocalDoCrime);
+    elementos.acoes.appendChild(examinar);
+    const nota = document.createElement('span');
+    nota.className = 'action-note';
+    nota.textContent = 'Registre o que encontrar no caderno.';
+    elementos.acoes.appendChild(nota);
   }
+}
+
+
+function examinarLocalDoCrime() {
+  const resultado = investigacao.registrar({
+    id: 'camilo-encontrado',
+    titulo: 'Camilo foi encontrado morto',
+    categoria: 'Cena do crime',
+    descricao: 'Camilo, músico e parceiro musical de Margaret, foi encontrado morto no próprio quarto na madrugada de 17 de outubro de 1936.',
+    origem: 'Quarto de Camilo',
+    desbloqueadaEm: 'Após a sequência cinematográfica do crime'
+  });
+  abrirCaderno();
+  elementos.retornoAnalise.textContent = resultado.nova
+    ? 'Nova informação registrada no caderno.'
+    : 'Essa informação já está registrada.';
+}
+
+function abrirCaderno() {
+  if (!crimeRevelado) {
+    elementos.retornoAnalise.textContent = 'O caderno de investigação será liberado quando o crime for descoberto.';
+    return;
+  }
+  renderizarCaderno();
+  elementos.caderno.classList.remove('is-hidden');
+}
+
+function fecharCaderno() {
+  elementos.caderno.classList.add('is-hidden');
+}
+
+function renderizarCaderno() {
+  const pistas = investigacao.listar();
+  const deducoes = investigacao.listarDeducoes();
+  elementos.conteudoCaderno.replaceChildren();
+  document.querySelectorAll('[data-notebook-tab]').forEach(botao => {
+    botao.classList.toggle('is-active', botao.dataset.notebookTab === abaCadernoAtual);
+  });
+
+  const itens = abaCadernoAtual === 'clues' ? pistas : deducoes;
+  if (!itens.length) {
+    const vazio = document.createElement('p');
+    vazio.className = 'notebook-empty';
+    vazio.textContent = abaCadernoAtual === 'clues'
+      ? 'Nenhuma pista registrada ainda. Examine o local do crime e converse com as pessoas do hotel.'
+      : 'Ainda não há deduções registradas. Combine pistas quando houver informações suficientes.';
+    elementos.conteudoCaderno.appendChild(vazio);
+  } else {
+    itens.forEach(item => {
+      const artigo = document.createElement('article');
+      artigo.className = 'notebook-entry';
+      const titulo = document.createElement('h3');
+      titulo.textContent = item.titulo;
+      const categoria = document.createElement('span');
+      categoria.className = 'notebook-category';
+      categoria.textContent = item.categoria || 'Dedução';
+      const descricao = document.createElement('p');
+      descricao.textContent = item.descricao;
+      const origem = document.createElement('small');
+      origem.textContent = item.origem ? 'Origem: ' + item.origem : '';
+      artigo.append(categoria, titulo, descricao, origem);
+      elementos.conteudoCaderno.appendChild(artigo);
+    });
+  }
+
+  [elementos.pistaA, elementos.pistaB].forEach(select => {
+    const valor = select.value;
+    select.replaceChildren(new Option(select === elementos.pistaA ? 'Primeira pista' : 'Segunda pista', ''));
+    pistas.forEach(pista => select.add(new Option(pista.titulo, pista.id)));
+    if (pistas.some(p => p.id === valor)) select.value = valor;
+  });
+  elementos.analisarPistas.disabled = pistas.length < 2;
+}
+
+function analisarPistasSelecionadas() {
+  const a = elementos.pistaA.value;
+  const b = elementos.pistaB.value;
+  if (!a || !b || a === b) {
+    elementos.retornoAnalise.textContent = 'Escolha duas pistas diferentes.';
+    return;
+  }
+  const resultado = investigacao.combinar(a, b);
+  elementos.retornoAnalise.textContent = resultado.mensagem;
+  if (resultado.novaDedução) renderizarCaderno();
 }
 
 function abrirPainelDialogo() {
@@ -562,6 +663,18 @@ elementos.continuar.addEventListener('click', () => {
   avancarDialogo();
 });
 elementos.fecharDialogo.addEventListener('click', fecharPainelDialogo);
+elementos.abrirCaderno.addEventListener('click', abrirCaderno);
+elementos.fecharCaderno.addEventListener('click', fecharCaderno);
+elementos.caderno.addEventListener('click', evento => {
+  if (evento.target === elementos.caderno) fecharCaderno();
+});
+document.querySelectorAll('[data-notebook-tab]').forEach(botao => {
+  botao.addEventListener('click', () => {
+    abaCadernoAtual = botao.dataset.notebookTab;
+    renderizarCaderno();
+  });
+});
+elementos.analisarPistas.addEventListener('click', analisarPistasSelecionadas);
 elementos.pausar.addEventListener('click', alternarPausa);
 elementos.continuarPausa.addEventListener('click', alternarPausa);
 elementos.menuPausa.addEventListener('click', voltarAoMenu);
@@ -575,6 +688,7 @@ document.addEventListener('keydown', evento => {
       !elementos.continuar.disabled && !elementos.jogo.classList.contains('is-hidden')) {
     avancarDialogo();
   }
+  if (evento.key === 'Escape' && !elementos.caderno.classList.contains('is-hidden')) { fecharCaderno(); return; }
   if (evento.key === 'Escape' && !elementos.jogo.classList.contains('is-hidden')) {
     evento.preventDefault();
     if (!elementos.overlayPausa.classList.contains('is-hidden')) alternarPausa();
