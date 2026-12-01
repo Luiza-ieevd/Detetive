@@ -1,5 +1,6 @@
 import { dialogos, obterDialogosDaCena } from './dialogos.js';
 import * as investigacao from './investigacao.js';
+import * as interrogatorio from './interrogatorio.js';
 
 const elementos = {
   menu: document.querySelector('#menu-screen'),
@@ -859,6 +860,23 @@ window.hotelGame = {
   listarPistas: () => investigacao.listar(),
   listarDeducoes: () => investigacao.listarDeducoes(),
   registrarRelacao: regra => investigacao.adicionarRelacao(regra),
+  registrarPergunta: pergunta => interrogatorio.registrarPergunta(pergunta),
+  listarPerguntas: personagem => interrogatorio.listarPerguntas(personagem, {
+    pistas: investigacao.listar().map(item => item.id),
+    deducoes: investigacao.listarDeducoes().map(item => item.id)
+  }),
+  perguntar: id => {
+    const resultado = interrogatorio.perguntar(id, {
+      pistas: investigacao.listar().map(item => item.id),
+      deducoes: investigacao.listarDeducoes().map(item => item.id)
+    });
+    if (resultado.sucesso && !resultado.repetida && resultado.registro) {
+      const registro = investigacao.registrar(resultado.registro);
+      if (registro.nova && !elementos.caderno.classList.contains('is-hidden')) renderizarCaderno();
+    }
+    return resultado;
+  },
+  reiniciarInterrogatorio: () => interrogatorio.reiniciar(),
   abrirCaderno
 
 };
