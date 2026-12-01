@@ -1106,3 +1106,29 @@ button:focus-visible {
   }
 }
 
+
+
+/* Interrogatórios — perguntas desbloqueadas pela investigação */
+.interrogation-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 3px 0 8px;
+  padding: 10px 0 12px;
+  border-top: 1px solid rgba(177,138,82,.2);
+}
+.interrogation-group .action-note {
+  flex-basis: 100%;
+  margin: 0 0 2px;
+}
+.interrogation-question:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  transform: none;
+}
+.interrogation-question:disabled:hover {
+  background: rgba(64,29,41,.42);
+  transform: none;
+}
