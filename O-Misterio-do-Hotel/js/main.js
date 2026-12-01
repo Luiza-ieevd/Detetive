@@ -1,6 +1,7 @@
 import { dialogos, obterDialogosDaCena } from './dialogos.js';
 import * as investigacao from './investigacao.js';
 import * as interrogatorio from './interrogatorio.js';
+import * as confronto from './confronto.js';
 
 const elementos = {
   menu: document.querySelector('#menu-screen'),
@@ -214,6 +215,7 @@ function iniciarPrimeiraNoite() {
   elementos.abrirCaderno.classList.add('is-hidden');
   investigacao.reiniciar();
   interrogatorio.reiniciar();
+  confronto.reiniciar();
   atualizarObjetivo();
   carregarCena('recepcao');
 }
@@ -958,6 +960,23 @@ window.hotelGame = {
     return resultado;
   },
   reiniciarInterrogatorio: () => interrogatorio.reiniciar(),
+  registrarConfronto: dados => confronto.registrarConfronto(dados),
+  listarConfrontos: personagem => confronto.listarConfrontos(personagem, {
+    pistas: investigacao.listar().map(item => item.id),
+    deducoes: investigacao.listarDeducoes().map(item => item.id)
+  }),
+  confrontar: (id, evidenciaId) => {
+    const resultado = confronto.confrontar(id, evidenciaId, {
+      pistas: investigacao.listar().map(item => item.id),
+      deducoes: investigacao.listarDeducoes().map(item => item.id)
+    });
+    if (resultado.sucesso && !resultado.repetido && resultado.registro) {
+      const registro = investigacao.registrar(resultado.registro);
+      if (registro.nova && !elementos.caderno.classList.contains('is-hidden')) renderizarCaderno();
+    }
+    return resultado;
+  },
+  reiniciarConfrontos: () => confronto.reiniciar(),
   abrirCaderno
 
 };
