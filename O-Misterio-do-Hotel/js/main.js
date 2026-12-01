@@ -661,6 +661,38 @@ function idDoPersonagem(nome) {
     .replace(/[^a-z0-9]/g, '');
 }
 
+function exibirSpritePersonagem(id, estado = 'parada', nome = '') {
+  pararAnimacao();
+
+  const caminho = `assets/personagens/${id}/${id}${estado}.PNG`;
+  const caminhoParado = `assets/personagens/${id}/${id}parada.PNG`;
+
+  elementos.personagem.onerror = () => {
+    // Ignora erros de carregamento de uma imagem anterior.
+    if (elementos.personagem.dataset.spritePath !== caminho) return;
+
+    if (estado === 'falando') {
+      elementos.personagem.onerror = () => {
+        if (elementos.personagem.dataset.spritePath === caminhoParado) {
+          elementos.personagem.classList.add('is-hidden');
+          elementos.personagem.removeAttribute('src');
+        }
+      };
+      elementos.personagem.dataset.spritePath = caminhoParado;
+      elementos.personagem.src = caminhoParado;
+      return;
+    }
+
+    elementos.personagem.classList.add('is-hidden');
+    elementos.personagem.removeAttribute('src');
+  };
+
+  elementos.personagem.dataset.spritePath = caminho;
+  elementos.personagem.src = caminho;
+  elementos.personagem.alt = nome || id;
+  elementos.personagem.classList.remove('is-hidden');
+}
+
 function exibirFala() {
   const fala = dialogoAtual[indiceDialogo];
   if (!fala) return;
@@ -670,34 +702,53 @@ function exibirFala() {
   elementos.texto.textContent = fala.texto || '';
   elementos.continuar.disabled = false;
 
-  const id = idDoPersonagem(fala.personagem);
   const personagensComSprite = [
     'jaqueline', 'margaret', 'camilo', 'sullivan', 'thomas',
     'danni', 'donna', 'snevak', 'matteo', 'jassir'
   ];
+  const idFalante = idDoPersonagem(fala.personagem);
+  const falanteEhPersonagem = personagensComSprite.includes(idFalante);
 
   if (fala.sprite) {
     elementos.personagem.onerror = null;
+    elementos.personagem.dataset.spritePath = fala.sprite;
     elementos.personagem.src = fala.sprite;
     elementos.personagem.alt = fala.personagem || 'Personagem';
     elementos.personagem.classList.remove('is-hidden');
     animarFala(fala.spriteFalando);
-  } else if (personagensComSprite.includes(id)) {
-    pararAnimacao();
-    const caminho = `assets/personagens/${id}/${id}falando.PNG`;
+    return;
+  }
 
-    elementos.personagem.onerror = () => {
-      elementos.personagem.onerror = null;
-      elementos.personagem.src = `assets/personagens/${id}/${id}parada.PNG`;
-      elementos.personagem.onerror = () => {
-        elementos.personagem.classList.add('is-hidden');
-      };
-    };
+  if (falanteEhPersonagem) {
+    exibirSpritePersonagem(idFalante, 'falando', fala.personagem);
+    return;
+  }
 
-    elementos.personagem.src = caminho;
-    elementos.personagem.alt = fala.personagem;
-    elementos.personagem.classList.remove('is-hidden');
+  // Quando o investigador fala, o personagem da conversa permanece visível
+  // com o sprite parado, em vez de desaparecer da tela.
+  let personagemDaConversa = null;
+  for (let i = indiceDialogo - 1; i >= 0; i -= 1) {
+    const idAnterior = idDoPersonagem(dialogoAtual[i]?.personagem);
+    if (personagensComSprite.includes(idAnterior)) {
+      personagemDaConversa = { id: idAnterior, nome: dialogoAtual[i].personagem };
+      break;
+    }
+  }
+  if (!personagemDaConversa) {
+    for (let i = indiceDialogo + 1; i < dialogoAtual.length; i += 1) {
+      const idSeguinte = idDoPersonagem(dialogoAtual[i]?.personagem);
+      if (personagensComSprite.includes(idSeguinte)) {
+        personagemDaConversa = { id: idSeguinte, nome: dialogoAtual[i].personagem };
+        break;
+      }
+    }
+  }
+
+  if (personagemDaConversa) {
+    exibirSpritePersonagem(personagemDaConversa.id, 'parada', personagemDaConversa.nome);
   } else {
+    elementos.personagem.onerror = null;
+    elementos.personagem.dataset.spritePath = '';
     elementos.personagem.classList.add('is-hidden');
     elementos.personagem.removeAttribute('src');
     pararAnimacao();
