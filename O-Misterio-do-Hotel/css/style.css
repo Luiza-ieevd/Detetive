@@ -991,3 +991,62 @@ button:focus-visible {
     line-height: 1.5;
   }
 }
+
+
+/* Caderno de investigação — mantém a identidade visual original do hotel */
+.notebook-open-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid rgba(177,138,82,.55);
+  background: rgba(64,29,41,.42);
+  color: var(--paper);
+  font-size: .62rem;
+  letter-spacing: .12em;
+  cursor: pointer;
+}
+.notebook-open-button:hover, .notebook-tab:hover, .notebook-analyze:hover { background: rgba(177,138,82,.2); }
+.notebook-overlay {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(7,7,9,.86);
+  backdrop-filter: blur(8px);
+}
+.notebook-card {
+  width: min(94vw, 760px);
+  max-height: min(88vh, 850px);
+  overflow: auto;
+  padding: clamp(22px,4vw,38px);
+  border: 1px solid rgba(177,138,82,.78);
+  background: linear-gradient(145deg,#292126,#151517 70%);
+  box-shadow: 0 25px 90px #000;
+}
+.notebook-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
+.notebook-heading h2 { margin:8px 0 0; color:var(--paper); font:500 clamp(2rem,5vw,3rem)/1 'Cormorant Garamond',serif; }
+.notebook-close { border:0; background:transparent; color:var(--gold); font-size:2rem; cursor:pointer; }
+.notebook-intro { color:rgba(210,194,165,.72); font:italic 1.1rem 'Cormorant Garamond',serif; }
+.notebook-tabs { display:flex; gap:8px; margin:22px 0 14px; border-bottom:1px solid rgba(177,138,82,.28); }
+.notebook-tab { padding:10px 18px; border:1px solid transparent; background:transparent; color:var(--beige); cursor:pointer; font-size:.65rem; letter-spacing:.12em; }
+.notebook-tab.is-active { border-color:rgba(177,138,82,.5); border-bottom-color:var(--black); color:var(--gold); }
+.notebook-content { display:grid; gap:10px; min-height:140px; max-height:32vh; overflow:auto; }
+.notebook-entry { padding:14px 16px; border:1px solid rgba(177,138,82,.24); background:rgba(0,0,0,.17); }
+.notebook-entry h3 { margin:5px 0; color:var(--paper); font:600 1.35rem 'Cormorant Garamond',serif; }
+.notebook-entry p { margin:5px 0; color:rgba(232,220,197,.82); line-height:1.5; }
+.notebook-entry small, .notebook-category { color:var(--gold); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; }
+.notebook-empty { color:rgba(210,194,165,.65); font:italic 1.2rem 'Cormorant Garamond',serif; }
+.notebook-combine { margin-top:20px; padding-top:17px; border-top:1px solid rgba(177,138,82,.25); }
+.notebook-combine > p:first-child { color:var(--gold); font-size:.58rem; letter-spacing:.14em; }
+.notebook-selects { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.notebook-selects select { min-width:0; padding:11px; border:1px solid rgba(177,138,82,.4); background:#191719; color:var(--paper); }
+.notebook-analyze { margin-top:10px; padding:11px 18px; border:1px solid var(--gold); background:rgba(64,29,41,.5); color:var(--paper); cursor:pointer; font-size:.62rem; letter-spacing:.12em; }
+.notebook-analyze:disabled { opacity:.4; cursor:not-allowed; }
+.notebook-feedback { min-height:1.2em; color:var(--beige); font:italic 1rem 'Cormorant Garamond',serif; }
+@media(max-width:700px) {
+  .notebook-open-button { padding:8px 9px; font-size:.52rem; }
+  .notebook-overlay { padding:10px; }
+  .notebook-card { width:100%; max-height:94vh; padding:18px; }
+  .notebook-selects { grid-template-columns:1fr; }
+}
