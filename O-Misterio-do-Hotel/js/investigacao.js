@@ -12,9 +12,13 @@ export function reiniciar() {
 }
 
 export function registrar(pista) {
-  if (!pista || !pista.id) throw new Error('Toda pista precisa de um identificador.');
-  if (pistas.has(pista.id)) return { nova: false, pista: pistas.get(pista.id) };
-  const registro = Object.freeze({ ...pista, registradaEm: Date.now() });
+  if (!pista || typeof pista !== 'object' ||
+      typeof pista.id !== 'string' || !pista.id.trim()) {
+    throw new Error('Toda pista precisa de um identificador válido.');
+  }
+  const id = pista.id.trim();
+  if (pistas.has(id)) return { nova: false, pista: pistas.get(id) };
+  const registro = Object.freeze({ ...pista, id, registradaEm: Date.now() });
   pistas.set(registro.id, registro);
   return { nova: true, pista: registro };
 }
@@ -40,9 +44,13 @@ export function obterPista(id) {
 }
 
 export function registrarDeducao(deducao) {
-  if (!deducao || !deducao.id) throw new Error('Toda dedução precisa de um identificador.');
-  if (deducoes.has(deducao.id)) return { nova: false, deducao: deducoes.get(deducao.id) };
-  const registro = Object.freeze({ ...deducao, registradaEm: Date.now() });
+  if (!deducao || typeof deducao !== 'object' ||
+      typeof deducao.id !== 'string' || !deducao.id.trim()) {
+    throw new Error('Toda dedução precisa de um identificador válido.');
+  }
+  const id = deducao.id.trim();
+  if (deducoes.has(id)) return { nova: false, deducao: deducoes.get(id) };
+  const registro = Object.freeze({ ...deducao, id, registradaEm: Date.now() });
   deducoes.set(registro.id, registro);
   return { nova: true, deducao: registro };
 }
