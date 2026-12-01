@@ -419,16 +419,22 @@ function desenharAcoesDaCena(idCena) {
     elementos.acoes.appendChild(botaoDormir);
   }
 
-  if (idCena === 'quarto-camilo') {
+  if (idCena === 'quarto-camilo' && !investigacao.temPista('camilo-encontrado')) {
     const examinar = document.createElement('button');
     examinar.type = 'button';
     examinar.className = 'action-button action-button-primary';
     examinar.textContent = 'Examinar o local do crime';
     examinar.addEventListener('click', examinarLocalDoCrime);
     elementos.acoes.appendChild(examinar);
+
     const nota = document.createElement('span');
     nota.className = 'action-note';
-    nota.textContent = 'Registre o que encontrar no caderno.';
+    nota.textContent = 'O primeiro exame será registrado no caderno.';
+    elementos.acoes.appendChild(nota);
+  } else if (idCena === 'quarto-camilo') {
+    const nota = document.createElement('span');
+    nota.className = 'action-note';
+    nota.textContent = 'Exame inicial registrado. Continue investigando o quarto e converse com os funcionários.';
     elementos.acoes.appendChild(nota);
   }
 }
