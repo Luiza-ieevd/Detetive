@@ -803,6 +803,9 @@ window.hotelGame = {
     return resultado;
   },
   combinarPistas: (idA, idB) => investigacao.combinar(idA, idB),
+  listarPistas: () => investigacao.listar(),
+  listarDeducoes: () => investigacao.listarDeducoes(),
+  registrarRelacao: regra => investigacao.adicionarRelacao(regra),
   abrirCaderno
 
 };
