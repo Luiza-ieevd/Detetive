@@ -209,6 +209,8 @@ function iniciarPrimeiraNoite() {
   andarSuperiorLiberado = false;
   noiteEncerrada = false;
   crimeRevelado = false;
+  abaCadernoAtual = 'clues';
+  elementos.retornoAnalise.textContent = '';
   elementos.abrirCaderno.classList.add('is-hidden');
   investigacao.reiniciar();
   interrogatorio.reiniciar();
