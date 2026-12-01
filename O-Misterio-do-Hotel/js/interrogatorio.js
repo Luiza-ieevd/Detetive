@@ -22,13 +22,14 @@ export function registrarPergunta(pergunta) {
   if (![id, personagem, texto, resposta].every(valor => typeof valor === 'string' && valor.trim())) {
     throw new Error('A pergunta precisa de id, personagem, texto e resposta.');
   }
-  if (perguntas.has(id)) {
-    throw new Error(`A pergunta "${id}" já está cadastrada.`);
+  const idNormalizado = id.trim();
+  if (perguntas.has(idNormalizado)) {
+    throw new Error(`A pergunta "${idNormalizado}" já está cadastrada.`);
   }
 
   const registro = Object.freeze({
     ...pergunta,
-    id: id.trim(),
+    id: idNormalizado,
     personagem: personagem.trim(),
     texto: texto.trim(),
     resposta: resposta.trim(),
