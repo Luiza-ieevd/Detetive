@@ -403,13 +403,44 @@ function desenharAcoesDaCena(idCena) {
 
   conversas.forEach(conversa => {
     const chave = `${idCena}:${conversa.id}`;
-    if (conversasConcluidas.has(chave)) return;
-    const botao = document.createElement('button');
-    botao.type = 'button';
-    botao.className = 'action-button';
-    botao.textContent = conversa.rotulo;
-    botao.addEventListener('click', () => iniciarDialogo(idCena, conversa.id));
-    elementos.acoes.appendChild(botao);
+    if (!conversasConcluidas.has(chave)) {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'action-button';
+      botao.textContent = conversa.rotulo;
+      botao.addEventListener('click', () => iniciarDialogo(idCena, conversa.id));
+      elementos.acoes.appendChild(botao);
+      return;
+    }
+
+    const perguntas = interrogatorio.listarPerguntas(conversa.id, {
+      pistas: investigacao.listar().map(item => item.id),
+      deducoes: investigacao.listarDeducoes().map(item => item.id)
+    });
+    if (!perguntas.length) return;
+
+    const grupo = document.createElement('div');
+    grupo.className = 'interrogation-group';
+    const titulo = document.createElement('p');
+    titulo.className = 'action-note';
+    titulo.textContent = `PERGUNTAS — ${conversa.rotulo.replace(/^Conversar com /i, '')}`;
+    grupo.appendChild(titulo);
+
+    perguntas.forEach(pergunta => {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'action-button interrogation-question';
+      botao.textContent = pergunta.texto;
+      botao.disabled = !pergunta.desbloqueada || pergunta.respondida;
+      if (!pergunta.desbloqueada) {
+        botao.title = 'Ainda faltam informações no caderno para fazer esta pergunta.';
+      } else if (pergunta.respondida) {
+        botao.title = 'Esta pergunta já foi feita.';
+      }
+      botao.addEventListener('click', () => executarPerguntaInterrogatorio(pergunta.id, conversa.id));
+      grupo.appendChild(botao);
+    });
+    elementos.acoes.appendChild(grupo);
   });
 
   if (idCena === 'quarto-investigacao' && !noiteEncerrada) {
@@ -552,6 +583,34 @@ function mostrarNarracao(texto) {
   elementos.continuar.disabled = true;
 }
 
+function executarPerguntaInterrogatorio(idPergunta, idPersonagem) {
+  const resultado = window.hotelGame.perguntar(idPergunta);
+  if (!resultado.sucesso) {
+    elementos.retornoAnalise.textContent = resultado.mensagem;
+    return;
+  }
+
+  const nomes = {
+    jaqueline: 'Jaqueline',
+    margaret: 'Margaret',
+    camilo: 'Camilo',
+    sullivan: 'Sullivan',
+    thomas: 'Thomas',
+    'danni-donna': 'Danni e Donna',
+    snevak: 'Snevak',
+    matteo: 'Matteo',
+    jassir: 'Jassir'
+  };
+  dialogoAtual = [{
+    personagem: nomes[idPersonagem] || idPersonagem,
+    texto: resultado.resposta
+  }];
+  indiceDialogo = 0;
+  chaveConversaAtual = null;
+  exibirFala();
+  elementos.continuar.textContent = 'VOLTAR À INVESTIGAÇÃO →';
+}
+
 function iniciarDialogo(idCena, idConversa) {
   const conversas = obterDialogosDaCena(dialogos, idCena);
   const conversa = conversas.find(item => item.id === idConversa);
@@ -644,8 +703,15 @@ let chaveConversaAtual = null;
 function avancarDialogo() {
   if (!dialogoAtual.length) return;
   if (indiceDialogo + 1 >= dialogoAtual.length) {
-    conversasConcluidas.add(chaveConversaAtual);
-    registrarInformacaoDaConversa(chaveConversaAtual);
+    if (!chaveConversaAtual) {
+      encerrarDialogo();
+      desenharAcoesDaCena(cenaAtual);
+      return;
+    }
+    if (chaveConversaAtual) {
+      conversasConcluidas.add(chaveConversaAtual);
+      registrarInformacaoDaConversa(chaveConversaAtual);
+    }
     encerrarDialogo();
     desenharAcoesDaCena(cenaAtual);
     atualizarObjetivo();
