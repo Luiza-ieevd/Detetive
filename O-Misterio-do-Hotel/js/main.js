@@ -319,6 +319,7 @@ function dormir() {
 
 function voltarAoMenu() {
   window.clearTimeout(temporizadorCinematic);
+  fecharCaderno();
   encerrarDialogo();
   elementos.overlayPausa.classList.add('is-hidden');
   elementos.cinematic.classList.add('is-hidden');
@@ -784,5 +785,18 @@ window.hotelGame = {
   cenarios,
   locaisVisitados,
   get andarSuperiorLiberado() { return andarSuperiorLiberado; },
-  get crimeRevelado() { return crimeRevelado; }
+  get crimeRevelado() { return crimeRevelado; },
+  registrarPista: dados => {
+    const resultado = investigacao.registrar(dados);
+    if (resultado.nova && !elementos.caderno.classList.contains('is-hidden')) renderizarCaderno();
+    return resultado;
+  },
+  registrarDeducao: dados => {
+    const resultado = investigacao.registrarDeducao(dados);
+    if (resultado.nova && !elementos.caderno.classList.contains('is-hidden')) renderizarCaderno();
+    return resultado;
+  },
+  combinarPistas: (idA, idB) => investigacao.combinar(idA, idB),
+  abrirCaderno
+
 };
