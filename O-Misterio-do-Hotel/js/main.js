@@ -208,6 +208,7 @@ function iniciarPrimeiraNoite() {
   andarSuperiorLiberado = false;
   noiteEncerrada = false;
   crimeRevelado = false;
+  elementos.abrirCaderno.classList.add('is-hidden');
   investigacao.reiniciar();
   atualizarObjetivo();
   carregarCena('recepcao');
@@ -297,6 +298,7 @@ function finalizarCinematicCrime() {
   }
   elementos.jogo.classList.remove('is-hidden');
   crimeRevelado = true;
+  elementos.abrirCaderno.classList.remove('is-hidden');
   carregarCena('quarto-camilo');
   atualizarObjetivo();
 }
