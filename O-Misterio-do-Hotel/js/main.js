@@ -44,7 +44,19 @@ const elementos = {
   pistaA: document.querySelector('#notebook-clue-a'),
   pistaB: document.querySelector('#notebook-clue-b'),
   analisarPistas: document.querySelector('#notebook-analyze'),
-  retornoAnalise: document.querySelector('#notebook-feedback')
+  retornoAnalise: document.querySelector('#notebook-feedback'),
+  acusacao: document.querySelector('#culprit-overlay'),
+  listaSuspeitos: document.querySelector('#culprit-list'),
+  retornoAcusacao: document.querySelector('#culprit-feedback'),
+  confirmarAcusacao: document.querySelector('#culprit-confirm'),
+  tentarNovamente: document.querySelector('#culprit-retry'),
+  fecharAcusacao: document.querySelector('#culprit-close'),
+  encerramento: document.querySelector('#ending-overlay'),
+  encerramentoKicker: document.querySelector('#ending-kicker'),
+  encerramentoTitulo: document.querySelector('#ending-title'),
+  encerramentoTexto: document.querySelector('#ending-text'),
+  encerramentoProgresso: document.querySelector('#ending-progress'),
+  encerramentoContinuar: document.querySelector('#ending-next')
 };
 
 const cenarios = {
@@ -645,6 +657,83 @@ function mostrarNarracao(texto) {
   elementos.continuar.disabled = true;
 }
 
+function abrirSelecaoCulpado() {
+  const dados = desfecho.obterConfiguracaoPublica();
+  elementos.listaSuspeitos.replaceChildren();
+  elementos.retornoAcusacao.textContent = '';
+  elementos.confirmarAcusacao.disabled = !dados;
+  elementos.tentarNovamente.classList.add('is-hidden');
+  elementos.fecharAcusacao.classList.remove('is-hidden');
+  if (!dados) {
+    elementos.retornoAcusacao.textContent = 'A etapa de acusação ainda não foi configurada com o roteiro definitivo.';
+    elementos.acusacao.classList.remove('is-hidden');
+    return false;
+  }
+  dados.candidatos.forEach(candidato => {
+    const label = document.createElement('label');
+    label.className = 'culprit-option';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox'; checkbox.name = 'suspeito-final'; checkbox.value = candidato.id;
+    const retrato = document.createElement('span'); retrato.className = 'culprit-portrait';
+    if (candidato.retrato) {
+      const imagem = document.createElement('img');
+      imagem.src = candidato.retrato; imagem.alt = 'Retrato de ' + candidato.nome;
+      imagem.onerror = () => { imagem.remove(); retrato.textContent = candidato.nome.trim().charAt(0).toLocaleUpperCase('pt-BR'); };
+      retrato.appendChild(imagem);
+    } else { retrato.textContent = candidato.nome.trim().charAt(0).toLocaleUpperCase('pt-BR'); }
+    const nome = document.createElement('strong'); nome.textContent = candidato.nome;
+    label.append(checkbox, retrato, nome); elementos.listaSuspeitos.appendChild(label);
+  });
+  elementos.acusacao.classList.remove('is-hidden');
+  elementos.confirmarAcusacao.focus();
+  return true;
+}
+
+function confirmarAcusacaoFinal() {
+  const selecionados = [...elementos.listaSuspeitos.querySelectorAll('input[name="suspeito-final"]:checked')].map(item => item.value);
+  const resultado = desfecho.avaliarAcusacao(selecionados, { deducoes: investigacao.listarDeducoes().map(item => item.id) });
+  if (resultado.motivo === 'acusacao-correta') { elementos.acusacao.classList.add('is-hidden'); exibirSlidesDesfecho(resultado.slides); return; }
+  if (resultado.motivo === 'acusacao-incorreta') {
+    elementos.retornoAcusacao.textContent = resultado.slides && resultado.slides.length ? resultado.slides.map(item => item.texto || '').join('\n\n') : resultado.mensagem;
+    elementos.confirmarAcusacao.disabled = true;
+    elementos.tentarNovamente.classList.remove('is-hidden');
+    elementos.fecharAcusacao.classList.add('is-hidden');
+    return;
+  }
+  elementos.retornoAcusacao.textContent = resultado.mensagem || 'Não foi possível confirmar a acusação.';
+}
+
+function voltarAoCheckpointDeAcusacao() {
+  if (typeof retornoAposAcusacaoErrada !== 'function') { elementos.retornoAcusacao.textContent = 'O ponto de retorno ainda não foi configurado.'; return; }
+  elementos.acusacao.classList.add('is-hidden');
+  elementos.fecharAcusacao.classList.remove('is-hidden');
+  elementos.confirmarAcusacao.disabled = false;
+  elementos.listaSuspeitos.querySelectorAll('input[type="checkbox"]').forEach(item => { item.checked = false; });
+  retornoAposAcusacaoErrada();
+}
+
+function exibirSlidesDesfecho(slides) {
+  if (!Array.isArray(slides) || !slides.length) return;
+  slidesDesfechoAtuais = slides; indiceSlideDesfecho = 0;
+  elementos.encerramento.classList.remove('is-hidden'); exibirSlideDesfecho();
+}
+
+function exibirSlideDesfecho() {
+  const slide = slidesDesfechoAtuais[indiceSlideDesfecho];
+  if (!slide) { elementos.encerramento.classList.add('is-hidden'); elementos.jogo.classList.add('is-hidden'); elementos.menu.classList.remove('is-hidden', 'is-leaving'); return; }
+  elementos.encerramentoKicker.textContent = slide.kicker || 'HOTEL BELLADONNA';
+  elementos.encerramentoTitulo.textContent = slide.titulo;
+  elementos.encerramentoTexto.textContent = slide.texto;
+  elementos.encerramento.style.backgroundImage = slide.imagem ? 'linear-gradient(rgba(8,8,10,.84), rgba(8,8,10,.9)), url("' + slide.imagem + '")' : '';
+  elementos.encerramentoProgresso.textContent = (indiceSlideDesfecho + 1) + ' / ' + slidesDesfechoAtuais.length;
+  elementos.encerramentoContinuar.textContent = indiceSlideDesfecho === slidesDesfechoAtuais.length - 1 ? 'FINALIZAR →' : 'PRÓXIMO →';
+}
+
+function avancarSlideDesfecho() {
+  if (indiceSlideDesfecho < slidesDesfechoAtuais.length - 1) { indiceSlideDesfecho += 1; exibirSlideDesfecho(); }
+  else { slidesDesfechoAtuais = []; exibirSlideDesfecho(); }
+}
+
 function executarConfronto(idConfronto, idPersonagem, evidenciaId) {
   const resultado = window.hotelGame.confrontar(idConfronto, evidenciaId);
   if (!resultado.sucesso) {
@@ -972,6 +1061,10 @@ elementos.analisarPistas.addEventListener('click', analisarPistasSelecionadas);
 elementos.pausar.addEventListener('click', alternarPausa);
 elementos.continuarPausa.addEventListener('click', alternarPausa);
 elementos.menuPausa.addEventListener('click', voltarAoMenu);
+elementos.confirmarAcusacao.addEventListener('click', confirmarAcusacaoFinal);
+elementos.tentarNovamente.addEventListener('click', voltarAoCheckpointDeAcusacao);
+elementos.fecharAcusacao.addEventListener('click', () => elementos.acusacao.classList.add('is-hidden'));
+elementos.encerramentoContinuar.addEventListener('click', avancarSlideDesfecho);
 
 document.addEventListener('keydown', evento => {
   if (evento.key === 'Enter') {
