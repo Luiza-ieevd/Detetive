@@ -342,6 +342,8 @@ function voltarAoMenu() {
   fecharCaderno();
   encerrarDialogo();
   elementos.overlayPausa.classList.add('is-hidden');
+  elementos.acusacao.classList.add('is-hidden');
+  elementos.encerramento.classList.add('is-hidden');
   elementos.cinematic.classList.add('is-hidden');
   elementos.jogo.classList.add('is-hidden');
   elementos.menu.classList.remove('is-hidden', 'is-leaving');
@@ -1077,7 +1079,9 @@ document.addEventListener('keydown', evento => {
 
     // Não avance cenas ou diálogos enquanto uma janela estiver aberta.
     if (!elementos.caderno.classList.contains('is-hidden') ||
-        !elementos.overlayPausa.classList.contains('is-hidden')) return;
+        !elementos.overlayPausa.classList.contains('is-hidden') ||
+        !elementos.acusacao.classList.contains('is-hidden') ||
+        !elementos.encerramento.classList.contains('is-hidden')) return;
 
     if (!elementos.cinematic.classList.contains('is-hidden')) {
       avancarCinematicCrime();
@@ -1088,6 +1092,8 @@ document.addEventListener('keydown', evento => {
     }
   }
   if (evento.key === 'Escape' && !elementos.caderno.classList.contains('is-hidden')) { fecharCaderno(); return; }
+  if (evento.key === 'Escape' && !elementos.acusacao.classList.contains('is-hidden')) { elementos.acusacao.classList.add('is-hidden'); return; }
+  if (evento.key === 'Escape' && !elementos.encerramento.classList.contains('is-hidden')) return;
   if (evento.key === 'Escape' && !elementos.jogo.classList.contains('is-hidden')) {
     evento.preventDefault();
     if (!elementos.overlayPausa.classList.contains('is-hidden')) alternarPausa();
