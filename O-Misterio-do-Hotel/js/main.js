@@ -446,6 +446,61 @@ function desenharAcoesDaCena(idCena) {
       grupo.appendChild(botao);
     });
     elementos.acoes.appendChild(grupo);
+
+    const confrontosDisponiveis = confronto.listarConfrontos(conversa.id, {
+      pistas: investigacao.listar().map(item => item.id),
+      deducoes: investigacao.listarDeducoes().map(item => item.id)
+    });
+    if (confrontosDisponiveis.length) {
+      const grupoConfronto = document.createElement('div');
+      grupoConfronto.className = 'interrogation-group confrontation-group';
+      const tituloConfronto = document.createElement('p');
+      tituloConfronto.className = 'action-note';
+      tituloConfronto.textContent = `APRESENTAR EVIDÊNCIA — ${conversa.rotulo.replace(/^Conversar com /i, '')}`;
+      grupoConfronto.appendChild(tituloConfronto);
+
+      confrontosDisponiveis.forEach(item => {
+        const linha = document.createElement('div');
+        linha.className = 'confrontation-row';
+        const descricao = document.createElement('span');
+        descricao.className = 'action-note';
+        descricao.textContent = item.texto;
+        linha.appendChild(descricao);
+
+        const seletor = document.createElement('select');
+        seletor.className = 'action-button confrontation-select';
+        seletor.setAttribute('aria-label', 'Escolher evidência para apresentar');
+        const opcaoInicial = document.createElement('option');
+        opcaoInicial.value = '';
+        opcaoInicial.textContent = 'Escolha uma evidência...';
+        seletor.appendChild(opcaoInicial);
+        investigacao.listar().forEach(pista => {
+          const opcao = document.createElement('option');
+          opcao.value = pista.id;
+          opcao.textContent = pista.titulo || pista.id;
+          seletor.appendChild(opcao);
+        });
+        seletor.disabled = !item.desbloqueado || item.resolvido || investigacao.listar().length === 0;
+        linha.appendChild(seletor);
+
+        const botaoConfrontar = document.createElement('button');
+        botaoConfrontar.type = 'button';
+        botaoConfrontar.className = 'action-button interrogation-question';
+        botaoConfrontar.textContent = item.resolvido ? 'Confronto concluído' : 'Apresentar';
+        botaoConfrontar.disabled = seletor.disabled;
+        botaoConfrontar.addEventListener('click', () => {
+          if (!seletor.value) {
+            elementos.retornoAnalise.textContent = 'Escolha uma evidência do caderno.';
+            return;
+          }
+          executarConfronto(item.id, conversa.id, seletor.value);
+        });
+        linha.appendChild(botaoConfrontar);
+        grupoConfronto.appendChild(linha);
+      });
+
+      elementos.acoes.appendChild(grupoConfronto);
+    }
   });
 
   if (idCena === 'quarto-investigacao' && !noiteEncerrada) {
@@ -586,6 +641,29 @@ function mostrarNarracao(texto) {
   elementos.nomeFalante.textContent = 'NARRAÇÃO';
   elementos.texto.textContent = texto;
   elementos.continuar.disabled = true;
+}
+
+function executarConfronto(idConfronto, idPersonagem, evidenciaId) {
+  const resultado = window.hotelGame.confrontar(idConfronto, evidenciaId);
+  if (!resultado.sucesso) {
+    elementos.retornoAnalise.textContent = resultado.mensagem;
+    return;
+  }
+
+  const nomes = {
+    jaqueline: 'Jaqueline', margaret: 'Margaret', camilo: 'Camilo',
+    sullivan: 'Sullivan', thomas: 'Thomas',
+    'danni-donna': 'Danni e Donna', snevak: 'Snevak',
+    matteo: 'Matteo', jassir: 'Jassir'
+  };
+  dialogoAtual = [{
+    personagem: nomes[idPersonagem] || idPersonagem,
+    texto: resultado.resposta
+  }];
+  indiceDialogo = 0;
+  chaveConversaAtual = null;
+  exibirFala();
+  elementos.continuar.textContent = 'VOLTAR À INVESTIGAÇÃO →';
 }
 
 function executarPerguntaInterrogatorio(idPergunta, idPersonagem) {
