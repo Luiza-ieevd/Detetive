@@ -2,6 +2,7 @@ import { dialogos, obterDialogosDaCena } from './dialogos.js';
 import * as investigacao from './investigacao.js';
 import * as interrogatorio from './interrogatorio.js';
 import * as confronto from './confronto.js';
+import * as desfecho from './desfecho.js';
 
 const elementos = {
   menu: document.querySelector('#menu-screen'),
@@ -216,6 +217,7 @@ function iniciarPrimeiraNoite() {
   investigacao.reiniciar();
   interrogatorio.reiniciar();
   confronto.reiniciar();
+  desfecho.reiniciarTentativas();
   atualizarObjetivo();
   carregarCena('recepcao');
 }
@@ -782,6 +784,9 @@ function registrarInformacaoDaConversa(chave) {
 }
 
 let chaveConversaAtual = null;
+let retornoAposAcusacaoErrada = null;
+let slidesDesfechoAtuais = [];
+let indiceSlideDesfecho = 0;
 
 function avancarDialogo() {
   if (!dialogoAtual.length) return;
@@ -1055,6 +1060,17 @@ window.hotelGame = {
     return resultado;
   },
   reiniciarConfrontos: () => confronto.reiniciar(),
+  configurarDesfecho: (dados, aoErrar) => {
+    if (typeof aoErrar !== 'function') {
+      throw new Error('Informe a função que restaura o checkpoint após uma acusação incorreta.');
+    }
+    retornoAposAcusacaoErrada = aoErrar;
+    return desfecho.configurar(dados);
+  },
+  abrirSelecaoCulpado,
+  avaliarAcusacao: selecionados => desfecho.avaliarAcusacao(selecionados, {
+    deducoes: investigacao.listarDeducoes().map(item => item.id)
+  }),
   abrirCaderno
 
 };
