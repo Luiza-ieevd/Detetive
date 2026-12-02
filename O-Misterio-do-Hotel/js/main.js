@@ -422,8 +422,7 @@ function desenharAcoesDaCena(idCena) {
       pistas: investigacao.listar().map(item => item.id),
       deducoes: investigacao.listarDeducoes().map(item => item.id)
     });
-    if (!perguntas.length) return;
-
+    if (perguntas.length) {
     const grupo = document.createElement('div');
     grupo.className = 'interrogation-group';
     const titulo = document.createElement('p');
@@ -446,6 +445,7 @@ function desenharAcoesDaCena(idCena) {
       grupo.appendChild(botao);
     });
     elementos.acoes.appendChild(grupo);
+    }
 
     const confrontosDisponiveis = confronto.listarConfrontos(conversa.id, {
       pistas: investigacao.listar().map(item => item.id),
