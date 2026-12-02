@@ -1132,3 +1132,47 @@ button:focus-visible {
   background: rgba(64,29,41,.42);
   transform: none;
 }
+
+
+/* Apresentação de evidências em confrontos */
+.confrontation-group {
+  align-items: stretch;
+}
+
+.confrontation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.confrontation-row .action-note {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.confrontation-select {
+  flex: 1 1 220px;
+  min-width: 0;
+  color: var(--paper);
+  background: rgba(23, 23, 25, .92);
+  border: 1px solid rgba(177, 138, 82, .45);
+  padding: 9px 12px;
+}
+
+.confrontation-select option {
+  color: var(--paper);
+  background: var(--black);
+}
+
+.confrontation-row .action-button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+  .confrontation-row .action-button,
+  .confrontation-select {
+    flex: 1 1 100%;
+  }
+}
