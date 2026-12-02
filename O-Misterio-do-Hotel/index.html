@@ -109,6 +109,37 @@
       </div>
     </section>
 
+
+
+    <section class="culprit-overlay is-hidden" id="culprit-overlay" aria-label="Acusação final">
+      <div class="culprit-card">
+        <div class="culprit-heading">
+          <p class="eyebrow">HOTEL BELLADONNA · INVESTIGAÇÃO FINAL</p>
+          <h2>Quem está por trás de tudo?</h2>
+          <p>Selecione todos os suspeitos que considera responsáveis. Use as deduções do caderno para sustentar sua decisão.</p>
+        </div>
+        <div class="culprit-list" id="culprit-list"></div>
+        <p class="culprit-feedback" id="culprit-feedback" aria-live="polite"></p>
+        <div class="culprit-actions">
+          <button class="notebook-analyze" id="culprit-confirm" type="button">CONFIRMAR ACUSAÇÃO</button>
+          <button class="pause-menu-link is-hidden" id="culprit-retry" type="button">VOLTAR AO PONTO ANTERIOR</button>
+          <button class="pause-menu-link" id="culprit-close" type="button">VOLTAR À INVESTIGAÇÃO</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ending-overlay is-hidden" id="ending-overlay" aria-label="Encerramento">
+      <div class="ending-card">
+        <p class="eyebrow" id="ending-kicker">HOTEL BELLADONNA</p>
+        <h2 id="ending-title"></h2>
+        <p id="ending-text"></p>
+        <div class="ending-controls">
+          <span id="ending-progress"></span>
+          <button class="next-button" id="ending-next" type="button">CONTINUAR →</button>
+        </div>
+      </div>
+    </section>
+
     <section class="pause-overlay is-hidden" id="pause-overlay" aria-label="Jogo pausado">
       <div class="pause-card">
         <p class="eyebrow">HOTEL BELLADONNA</p>
