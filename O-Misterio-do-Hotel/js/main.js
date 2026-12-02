@@ -357,6 +357,18 @@ function carregarCena(idCena) {
   if (idCena === 'corredor-superior' && !andarSuperiorLiberado) return;
   if (idCena === 'quarto-camilo' && !crimeRevelado) return;
 
+  // Revela o novo ambiente com uma transição breve e dramática.
+  if (elementos.cena._sceneTransitionTimer) {
+    window.clearTimeout(elementos.cena._sceneTransitionTimer);
+  }
+  elementos.cena.classList.remove('is-scene-entering');
+  void elementos.cena.offsetWidth;
+  elementos.cena.classList.add('is-scene-entering');
+  elementos.cena._sceneTransitionTimer = window.setTimeout(() => {
+    elementos.cena.classList.remove('is-scene-entering');
+    elementos.cena._sceneTransitionTimer = null;
+  }, 900);
+
   cenaAtual = idCena;
   elementos.nomeLocal.textContent = cena.nome;
   elementos.nomePainel.textContent = cena.nome;
