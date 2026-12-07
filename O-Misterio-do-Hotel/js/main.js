@@ -62,7 +62,8 @@ const elementos = {
 const cenarios = {
   recepcao: {
     nome: 'Recepção',
-    imagem: 'assets/cenarios/terreo/recepcao.png',
+    imagem: null,
+    fundo: 'linear-gradient(135deg, rgba(30,25,25,.35), rgba(12,12,15,.82)), linear-gradient(115deg, #4b3b32, #211c20 58%, #111216)',
     descricao: 'O investigador acaba de chegar ao Hotel Belladonna. A chuva bate contra as janelas altas e o saguão parece mais silencioso do que deveria para uma noite com tantos hóspedes. A recepcionista está atrás do balcão, organizando alguns registros.',
     acessos: ['salao', 'jardim', 'corredor-servico'],
     andar: 'terreo'
@@ -83,21 +84,23 @@ const cenarios = {
   },
   'corredor-servico': {
     nome: 'Corredor de serviço',
-    imagem: 'assets/cenarios/funcionarios/corredor-servico.png',
+    imagem: null,
+    fundo: 'linear-gradient(135deg, rgba(20,18,20,.25), rgba(10,10,12,.82)), linear-gradient(110deg, #4a4037, #292327 55%, #111216)',
     descricao: 'Longe dos olhos dos hóspedes, o corredor de serviço liga os espaços reservados à equipe. Há caixas encostadas na parede e passos apressados vindo de algum cômodo próximo.',
     acessos: ['recepcao', 'cozinha', 'sala-funcionarios'],
     andar: 'terreo'
   },
   cozinha: {
     nome: 'Cozinha',
-    imagem: 'assets/cenarios/funcionarios/cozinha.png',
+    imagem: null,
+    fundo: 'linear-gradient(135deg, rgba(35,24,16,.25), rgba(10,10,12,.82)), linear-gradient(110deg, #684a32, #30231e 55%, #111216)',
     descricao: 'A cozinha está quente e movimentada. Snevak supervisiona o preparo dos últimos pedidos e não parece gostar de visitas no meio do expediente.',
     acessos: ['corredor-servico'],
     andar: 'terreo'
   },
   'sala-funcionarios': {
     nome: 'Sala dos funcionários',
-    imagem: 'assets/cenarios/funcionarios/sala-funcionarios.png',
+    imagem: 'assets/cenarios/terreo/sala-funcionarios.png',
     descricao: 'A sala dos funcionários oferece um raro momento de descanso longe do salão. Matteo está ali, conferindo algumas anotações antes de voltar ao trabalho.',
     acessos: ['corredor-servico'],
     andar: 'terreo'
@@ -111,7 +114,7 @@ const cenarios = {
   },
   elevador: {
     nome: 'Elevador',
-    imagem: 'assets/cenarios/terreo/elevador-terreo.png',
+    imagem: 'assets/cenarios/andar-superior/elevador.png',
     descricao: 'O elevador antigo range discretamente quando as portas se abrem. Ele dá acesso ao andar superior do hotel.',
     acessos: ['recepcao'],
     andar: 'transicao'
@@ -125,14 +128,15 @@ const cenarios = {
   },
   'quarto-investigacao': {
     nome: 'Quarto do investigador',
-    imagem: 'assets/cenarios/andar-superior/quarto-investigacao.png',
+    imagem: 'assets/cenarios/andar-superior/quarto.png',
     descricao: 'O hotel reservou um quarto para o investigador. Depois da viagem e de conhecer os ambientes, finalmente há um lugar para descansar. A noite parece tranquila por enquanto.',
     acessos: ['corredor-superior'],
     andar: 'superior'
   },
   'quarto-camilo': {
     nome: 'Quarto de Camilo',
-    imagem: 'assets/cenarios/andar-superior/quarto-camilo.png',
+    imagem: null,
+    fundo: 'linear-gradient(135deg, rgba(20,16,20,.4), rgba(8,8,10,.9)), linear-gradient(110deg, #44343a, #211b20 55%, #101115)',
     descricao: 'O investigador desperta com a movimentação incomum no corredor. No quarto de Camilo, a noite terminou de uma maneira terrível: o músico foi encontrado morto. A partir deste momento, cada pessoa no hotel pode ter algo importante a contar — ou algo a esconder.',
     acessos: ['corredor-superior'],
     andar: 'crime'
@@ -180,17 +184,17 @@ const quadrosCrime = [
   {
     titulo: 'Uma noite interrompida',
     kicker: 'HOTEL BELLADONNA — MADRUGADA',
-    imagem: 'assets/cenarios/intro/cena-crime.png'
+    fundo: 'linear-gradient(0deg, rgba(8,8,10,.88), rgba(8,8,10,.2)), linear-gradient(135deg, #44343a, #211b20 55%, #101115)'
   },
   {
     titulo: 'Margaret',
     kicker: 'O CHORO QUE ECOA PELOS CORREDORES',
-    imagem: 'assets/cenarios/intro/margaret-chorando.png'
+    fundo: 'linear-gradient(0deg, rgba(8,8,10,.9), rgba(8,8,10,.18)), radial-gradient(ellipse at 70% 35%, rgba(100,67,65,.55), transparent 32%), linear-gradient(120deg, #302329, #111216)'
   },
   {
     titulo: 'Todos sob suspeita',
     kicker: 'NINGUÉM DEIXA O HOTEL',
-    imagem: 'assets/cenarios/intro/silhuetas-suspeitos.png'
+    fundo: 'linear-gradient(0deg, rgba(8,8,10,.92), rgba(8,8,10,.2)), radial-gradient(ellipse at 50% 55%, rgba(177,138,82,.18), transparent 45%), linear-gradient(120deg, #292329, #101115)'
   }
 ];
 
@@ -379,7 +383,9 @@ function carregarCena(idCena) {
   elementos.personagem.classList.add('is-hidden');
   elementos.personagem.removeAttribute('src');
   elementos.cena.style.backgroundImage =
-    `linear-gradient(135deg, rgba(20, 18, 20, .35), rgba(17, 17, 20, .78)), url("${cena.imagem}")`;
+    cena.imagem
+      ? `linear-gradient(135deg, rgba(20, 18, 20, .35), rgba(17, 17, 20, .78)), url("${cena.imagem}")`
+      : (cena.fundo || 'linear-gradient(135deg, #292327, #101115)');
 
   encerrarDialogo();
   if (cena.andar === 'terreo') locaisVisitados.add(idCena);
@@ -963,8 +969,7 @@ function exibirFala() {
   elementos.continuar.disabled = false;
 
   const personagensComSprite = [
-    'jaqueline', 'margaret', 'camilo', 'sullivan', 'thomas',
-    'danni', 'donna', 'snevak', 'matteo', 'jassir'
+    'jaqueline', 'margaret'
   ];
   const idFalante = idDoPersonagem(fala.personagem);
   const falanteEhPersonagem = personagensComSprite.includes(idFalante);
