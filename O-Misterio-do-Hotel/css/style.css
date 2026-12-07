@@ -1446,3 +1446,45 @@ button:focus-visible {
     right: 1%;
   }
 }
+
+/* Ajuste global de proporção das sprites e das cenas cinematográficas. */
+.character-sprite,
+.character-sprite.is-new-sprite {
+  width: auto;
+  height: min(90%, 760px);
+  max-height: 90%;
+  max-width: min(36vw, 430px);
+  object-fit: contain;
+  object-position: center bottom;
+  right: clamp(14px, 4vw, 64px);
+  bottom: 0;
+}
+
+/* Os arquivos novos têm margens transparentes diferentes; não os ampliamos
+   excessivamente, para manter todos os personagens na mesma escala visual. */
+.character-sprite.is-new-sprite {
+  height: min(94%, 780px);
+  max-height: 94%;
+  max-width: min(38vw, 455px);
+}
+
+.cinematic-image {
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 700px) {
+  .character-sprite,
+  .character-sprite.is-new-sprite {
+    height: 48%;
+    max-height: 48%;
+    max-width: 46%;
+    right: 2%;
+    bottom: 0;
+  }
+  .cinematic-image {
+    background-position: center center;
+    background-size: cover;
+  }
+}
