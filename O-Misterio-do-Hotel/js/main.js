@@ -980,6 +980,7 @@ function exibirSpritePersonagem(id, estado = 'parada', nome = '') {
   elementos.personagem.dataset.spritePath = caminho;
   elementos.personagem.src = caminho;
   elementos.personagem.alt = nome || id;
+  elementos.personagem.classList.toggle('is-new-sprite', !['jaqueline', 'margaret', 'investigador'].includes(id));
   elementos.personagem.classList.remove('is-hidden');
 }
 
@@ -1002,6 +1003,7 @@ function exibirFala() {
     elementos.personagem.dataset.spritePath = fala.sprite;
     elementos.personagem.src = fala.sprite;
     elementos.personagem.alt = fala.personagem || 'Personagem';
+    elementos.personagem.classList.toggle('is-new-sprite', !['jaqueline', 'margaret', 'investigador'].includes(idFalante));
     elementos.personagem.classList.remove('is-hidden');
     animarFala(fala.spriteFalando);
     return;
