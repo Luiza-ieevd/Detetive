@@ -1366,3 +1366,63 @@ button:focus-visible {
     line-height: 1.34;
   }
 }
+
+
+/* Posicionamento refinado das sprites: ancoradas à direita e livres da caixa. */
+.character-sprite {
+  left: auto;
+  right: clamp(12px, 4.2vw, 68px);
+  bottom: 0;
+  width: auto;
+  height: 96%;
+  max-height: 96%;
+  max-width: min(36%, 430px);
+  object-fit: contain;
+  object-position: center bottom;
+  transform: none;
+  z-index: 4;
+  filter: brightness(.965) saturate(.94) contrast(.985)
+    drop-shadow(0 10px 22px rgba(0, 0, 0, .38));
+  animation: character-arrive-right .48s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes character-arrive-right {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* A caixa ocupa a área esquerda; a personagem mantém uma coluna própria. */
+.dialogue-area {
+  left: clamp(12px, 3vw, 46px);
+  right: auto;
+  width: min(64%, 790px);
+  padding: 0 0 clamp(12px, 2.4vh, 24px);
+  background: linear-gradient(0deg, rgba(0,0,0,.54), transparent 92%);
+}
+.dialogue-card {
+  width: 100%;
+  max-width: none;
+  background: linear-gradient(115deg, rgba(25,22,24,.97), rgba(16,16,18,.94));
+}
+
+/* Em telas estreitas, a sprite fica na metade superior e o diálogo abaixo. */
+@media (max-width: 700px) {
+  .character-sprite {
+    right: 2%;
+    height: 54%;
+    max-height: 54%;
+    max-width: 52%;
+    bottom: 0;
+  }
+  .dialogue-area {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding: 0 9px max(10px, env(safe-area-inset-bottom));
+    background: linear-gradient(0deg, rgba(0,0,0,.88), rgba(0,0,0,.72));
+  }
+  .dialogue-card {
+    width: 100%;
+    max-width: none;
+  }
+}
