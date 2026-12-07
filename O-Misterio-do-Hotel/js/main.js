@@ -926,18 +926,42 @@ function idDoPersonagem(nome) {
     .replace(/[^a-z0-9]/g, '');
 }
 
+const configuracaoSprites = {
+  jaqueline: { pasta: 'jaqueline', arquivo: 'jaqueline', extensao: 'PNG' },
+  margaret: { pasta: 'margaret', arquivo: 'margaret', extensao: 'PNG' },
+  camilo: { pasta: 'camilo', arquivo: 'camilo', extensao: 'PNG' },
+  // No roteiro a personagem se chama Danni; a pasta enviada está nomeada "dinna".
+  danni: { pasta: 'dinna', arquivo: 'dinna', extensao: 'PNG' },
+  dinna: { pasta: 'dinna', arquivo: 'dinna', extensao: 'PNG' },
+  donna: { pasta: 'donna', arquivo: 'donna', extensao: 'PNG' },
+  jassir: { pasta: 'jassir', arquivo: 'jassir', extensao: 'PNG' },
+  matteo: { pasta: 'matteo', arquivo: 'matteo', extensao: 'PNG' },
+  snevak: { pasta: 'snevak', arquivo: 'snevak', extensao: 'PNG' },
+  sullivan: { pasta: 'sullivan', arquivo: 'sullivan', extensao: 'PNG' },
+  thomas: { pasta: 'thomas', arquivo: 'thomas', extensao: 'PNG' },
+  investigador: { pasta: 'investigador', arquivo: 'investigador', extensao: 'PNG', extensaoFalando: 'png' }
+};
+
 function exibirSpritePersonagem(id, estado = 'parada', nome = '') {
   pararAnimacao();
 
-  const extensao = id === 'investigador' && estado === 'falando' ? 'png' : 'PNG';
-  const caminho = `assets/personagens/${id}/${id}${estado}.${extensao}`;
-  const caminhoParado = `assets/personagens/${id}/${id}parada.PNG`;
+  const config = configuracaoSprites[id];
+  if (!config) {
+    elementos.personagem.classList.add('is-hidden');
+    elementos.personagem.removeAttribute('src');
+    return;
+  }
+
+  const extensao = estado === 'falando'
+    ? (config.extensaoFalando || config.extensao)
+    : config.extensao;
+  const caminho = `assets/personagens/${config.pasta}/${config.arquivo}${estado}.${extensao}`;
+  const caminhoParado = `assets/personagens/${config.pasta}/${config.arquivo}parada.${config.extensao}`;
 
   elementos.personagem.onerror = () => {
-    // Ignora erros de carregamento de uma imagem anterior.
     if (elementos.personagem.dataset.spritePath !== caminho) return;
 
-    if (estado === 'falando') {
+    if (estado === 'falando' && caminho !== caminhoParado) {
       elementos.personagem.onerror = () => {
         if (elementos.personagem.dataset.spritePath === caminhoParado) {
           elementos.personagem.classList.add('is-hidden');
@@ -968,9 +992,8 @@ function exibirFala() {
   elementos.texto.textContent = fala.texto || '';
   elementos.continuar.disabled = false;
 
-  const personagensComSprite = [
-    'jaqueline', 'margaret'
-  ];
+  const personagensComSprite = Object.keys(configuracaoSprites)
+    .filter(id => id !== 'investigador');
   const idFalante = idDoPersonagem(fala.personagem);
   const falanteEhPersonagem = personagensComSprite.includes(idFalante);
 
