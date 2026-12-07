@@ -158,25 +158,19 @@ const quadrosIntroducao = [
     titulo: 'Uma região em alerta',
     kicker: 'DEPARTAMENTO DE POLÍCIA — 23H17',
     descricao: 'Uma nova notificação chega ao investigador: uma sequência de assassinatos foi registrada em diferentes pontos da região. Os casos ainda não têm uma ligação confirmada.',
-    fundo: 'radial-gradient(ellipse at 78% 22%, rgba(116,75,54,.38), transparent 28%), linear-gradient(115deg, #101116 0%, #25232a 48%, #111216 100%), repeating-linear-gradient(0deg, transparent 0 5px, rgba(0,0,0,.12) 6px)'
+    imagem: 'assets/cenarios/cena-introducao/cena1.png'
   },
   {
     titulo: 'Um ponto em comum',
     kicker: 'RELATÓRIO DE OCORRÊNCIAS',
     descricao: 'Ao analisar os endereços no mapa, ele percebe um detalhe inquietante: os locais dos crimes cercam uma mesma área. No centro dela está o Hotel Belladonna.',
-    fundo: 'radial-gradient(circle at 52% 48%, rgba(177,138,82,.24) 0 2px, transparent 3px), radial-gradient(ellipse at 50% 50%, rgba(64,29,41,.8), transparent 56%), linear-gradient(135deg, #171719, #252027 55%, #101115)'
+    imagem: 'assets/cenarios/cena-introducao/cena2.png'
   },
   {
-    titulo: 'A decisão',
-    kicker: 'INVESTIGAÇÃO EM ANDAMENTO',
-    descricao: 'Para acompanhar a região de perto, o investigador decide se hospedar no hotel. De lá, poderá observar a movimentação e entender se existe uma conexão entre os casos.',
-    fundo: 'linear-gradient(90deg, rgba(8,9,12,.15), rgba(8,9,12,.82)), radial-gradient(ellipse at 72% 58%, rgba(83,97,106,.55), transparent 30%), linear-gradient(145deg, #22252b, #171719 60%, #0d0e11)'
-  },
-  {
-    titulo: 'Hotel Belladonna',
-    kicker: 'A CHEGADA — NOITE CHUVOSA',
-    descricao: 'A chuva cobre as ruas quando ele chega ao Belladonna. Por enquanto, os hóspedes seguem suas rotinas. O investigador entra sem saber o quanto aquela estadia mudará a investigação.',
-    fundo: 'linear-gradient(0deg, rgba(10,10,12,.72), rgba(10,10,12,.08) 65%), radial-gradient(ellipse at 70% 48%, rgba(177,138,82,.32), transparent 26%), linear-gradient(110deg, #101318, #343039 48%, #171719)'
+    titulo: 'A chegada ao Belladonna',
+    kicker: 'INVESTIGAÇÃO EM ANDAMENTO — NOITE CHUVOSA',
+    descricao: 'Para acompanhar a região de perto, o investigador decide se hospedar no hotel. A chuva cobre as ruas quando ele chega ao Belladonna, sem imaginar o quanto aquela estadia mudará a investigação.',
+    imagem: 'assets/cenarios/cena-introducao/cena3.png'
   }
 ];
 
