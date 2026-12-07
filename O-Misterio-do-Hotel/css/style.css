@@ -30,7 +30,7 @@ button { font: inherit; }
   background:
     linear-gradient(90deg, rgba(13,13,16,.84), rgba(13,13,16,.35) 58%, rgba(13,13,16,.48)),
     linear-gradient(0deg, rgba(13,13,16,.72), transparent 55%),
-    url('../assets/cenarios/menu/fachada-hotel.png') center 58% / cover no-repeat,
+    url('../assets/cenarios/menu/0CB12DA7-24BA-4C49-BAB1-0E22B789639E.jpg') center 58% / cover no-repeat,
     #202126;
   transition: opacity 1s ease, transform 1.2s ease;
 }
