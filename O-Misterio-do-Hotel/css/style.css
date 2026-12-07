@@ -1426,3 +1426,23 @@ button:focus-visible {
     max-width: none;
   }
 }
+
+
+/* As sprites adicionadas recentemente têm mais área transparente no arquivo.
+   Compensamos isso aumentando apenas esses personagens, sem alterar os antigos. */
+.character-sprite.is-new-sprite {
+  height: 112%;
+  max-height: 112%;
+  max-width: min(44%, 520px);
+  right: clamp(8px, 3vw, 50px);
+  bottom: 0;
+  object-position: center bottom;
+}
+@media (max-width: 700px) {
+  .character-sprite.is-new-sprite {
+    height: 66%;
+    max-height: 66%;
+    max-width: 58%;
+    right: 1%;
+  }
+}
