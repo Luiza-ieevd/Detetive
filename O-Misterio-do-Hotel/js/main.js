@@ -923,7 +923,8 @@ function idDoPersonagem(nome) {
 function exibirSpritePersonagem(id, estado = 'parada', nome = '') {
   pararAnimacao();
 
-  const caminho = `assets/personagens/${id}/${id}${estado}.PNG`;
+  const extensao = id === 'investigador' && estado === 'falando' ? 'png' : 'PNG';
+  const caminho = `assets/personagens/${id}/${id}${estado}.${extensao}`;
   const caminhoParado = `assets/personagens/${id}/${id}parada.PNG`;
 
   elementos.personagem.onerror = () => {
