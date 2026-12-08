@@ -3,6 +3,7 @@ import * as investigacao from './investigacao.js';
 import * as interrogatorio from './interrogatorio.js';
 import * as confronto from './confronto.js';
 import * as desfecho from './desfecho.js';
+import * as quadro from './quadro-investigacao.js';
 
 const elementos = {
   menu: document.querySelector('#menu-screen'),
@@ -224,6 +225,7 @@ function iniciarPrimeiraNoite() {
   elementos.retornoAnalise.textContent = '';
   elementos.abrirCaderno.classList.add('is-hidden');
   investigacao.reiniciar();
+  quadro.reiniciar();
   interrogatorio.reiniciar();
   confronto.reiniciar();
   desfecho.reiniciarTentativas();
@@ -589,6 +591,13 @@ function fecharCaderno() {
 }
 
 function renderizarCaderno() {
+  if (abaCadernoAtual === 'connections') {
+    renderizarQuadroDeEnvolvidos();
+    document.querySelectorAll('[data-notebook-tab]').forEach(botao => botao.classList.toggle('is-active', botao.dataset.notebookTab === abaCadernoAtual));
+    document.querySelector('.notebook-combine')?.classList.add('is-hidden');
+    return;
+  }
+  document.querySelector('.notebook-combine')?.classList.remove('is-hidden');
   const pistas = investigacao.listar();
   const deducoes = investigacao.listarDeducoes();
   elementos.conteudoCaderno.replaceChildren();
@@ -629,6 +638,27 @@ function renderizarCaderno() {
     if (pistas.some(p => p.id === valor)) select.value = valor;
   });
   elementos.analisarPistas.disabled = pistas.length < 2;
+}
+
+function renderizarQuadroDeEnvolvidos() {
+ const envolvidos=quadro.listarEnvolvidos(), relacoes=quadro.listarRelacoes(), progresso=quadro.progresso();
+ elementos.conteudoCaderno.replaceChildren();
+ const intro=document.createElement('p'); intro.className='notebook-board-intro'; intro.textContent='Cruze duas pessoas que já foram descobertas. As conexões confirmadas viram novas notas e ajudam a reconstruir a noite.'; elementos.conteudoCaderno.appendChild(intro);
+ const cont=document.createElement('div'); cont.className='notebook-board-progress'; cont.textContent='CONEXÕES CONFIRMADAS: '+progresso.concluidas+' / '+progresso.total; elementos.conteudoCaderno.appendChild(cont);
+ const controles=document.createElement('div'); controles.className='notebook-pair-controls';
+ const a=document.createElement('select'), b=document.createElement('select'); a.setAttribute('aria-label','Primeiro envolvido'); b.setAttribute('aria-label','Segundo envolvido');
+ a.add(new Option('Selecione a primeira pessoa','')); b.add(new Option('Selecione a segunda pessoa',''));
+ envolvidos.forEach(p=>{a.add(new Option(p.nome,p.id));b.add(new Option(p.nome,p.id));});
+ const cruzar=document.createElement('button'); cruzar.type='button'; cruzar.className='notebook-analyze'; cruzar.textContent='CRUZAR INFORMAÇÕES'; cruzar.disabled=envolvidos.length<2;
+ cruzar.addEventListener('click',()=>{const r=quadro.relacionar(a.value,b.value);elementos.retornoAnalise.textContent=r.mensagem;if(r.nova)renderizarQuadroDeEnvolvidos();});
+ controles.append(a,b,cruzar); elementos.conteudoCaderno.appendChild(controles);
+ const lista=document.createElement('div'); lista.className='notebook-connection-list';
+ if(!relacoes.length){const vazio=document.createElement('p');vazio.className='notebook-empty';vazio.textContent='Nenhuma conexão confirmada. Converse com as pessoas do hotel para desbloqueá-las aqui.';lista.appendChild(vazio);}
+ relacoes.forEach(r=>{const card=document.createElement('article');card.className='notebook-entry notebook-connection-entry';const cat=document.createElement('span');cat.className='notebook-category';cat.textContent='CONEXÃO DESCOBERTA';const title=document.createElement('h3');title.textContent=r.titulo;const desc=document.createElement('p');desc.textContent=r.descricao;card.append(cat,title,desc);lista.appendChild(card);});
+ elementos.conteudoCaderno.appendChild(lista);
+ const fechar=document.createElement('button');fechar.type='button';fechar.className='notebook-analyze notebook-close-case';fechar.textContent='RECONSTRUIR A HISTÓRIA DO CASO';fechar.disabled=!quadro.podeFecharCaso();fechar.title=fechar.disabled?'Confirme todas as conexões para reconstruir o caso.':'Todas as conexões necessárias foram reunidas.';
+ fechar.addEventListener('click',()=>{const r=quadro.reconstruirCaso();if(!r.sucesso){elementos.retornoAnalise.textContent=r.mensagem;return;}fecharCaderno();exibirSlidesDesfecho(r.slides);});
+ elementos.conteudoCaderno.appendChild(fechar);
 }
 
 function analisarPistasSelecionadas() {
@@ -877,6 +907,8 @@ const registrosDeConversa = {
 };
 
 function registrarInformacaoDaConversa(chave) {
+  const pessoasPorConversa = {'recepcao:jaqueline':['jaqueline'],'salao:margaret':['margaret'],'salao:camilo':['camilo'],'bar:sullivan':['sullivan'],'bar:thomas':['thomas'],'corredor-servico:danni-donna':['danni','donna'],'cozinha:snevak':['snevak'],'sala-funcionarios:matteo':['matteo'],'jardim:jassir':['jassir']};
+  quadro.desbloquear(pessoasPorConversa[chave] || []);
   const informacao = registrosDeConversa[chave];
   if (!informacao) return;
   const resultado = investigacao.registrar(informacao);
