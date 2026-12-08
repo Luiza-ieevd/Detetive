@@ -218,7 +218,7 @@ function configurarRoteiroFinal() {
       { kicker: 'FIM DO PRIMEIRO CASO', titulo: 'O Mistério do Hotel', texto: 'Você reuniu os depoimentos, cruzou as relações e sustentou a acusação com evidências. Nem toda conexão era uma prova, mas, juntas, as peças revelaram o motivo, a oportunidade e a tentativa de encobrir o crime. FIM.' }
     ]
   });
-  retornoAposAcusacaoErrada = () => {};
+  retornoAposAcusacaoErrada = () => carregarCena('recepcao');
   if (!roteiroInteracoesRegistrado) {
     [
       {
@@ -859,7 +859,6 @@ function renderizarCaderno() {
     renderizarQuadroDeEnvolvidos();
     document.querySelectorAll('[data-notebook-tab]').forEach(botao => botao.classList.toggle('is-active', botao.dataset.notebookTab === abaCadernoAtual));
     document.querySelector('.notebook-combine')?.classList.add('is-hidden');
-    renderizarResumoProgressoCaderno();
     return;
   }
   document.querySelector('.notebook-combine')?.classList.remove('is-hidden');
@@ -1051,6 +1050,7 @@ function renderizarQuadroDeEnvolvidos() {
       elementos.conteudoCaderno.appendChild(bloco);
     }
   }
+  renderizarResumoProgressoCaderno();
 }
 function analisarPistasSelecionadas() {
   const a = elementos.pistaA.value;
