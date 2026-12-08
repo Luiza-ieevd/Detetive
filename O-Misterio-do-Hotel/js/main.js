@@ -143,6 +143,112 @@ const cenarios = {
   }
 };
 
+
+const evidenciasDoCaso = [
+  {
+    id: 'bilhete-camilo', cena: 'quarto-camilo', acao: 'Examinar o bilhete escondido',
+    titulo: 'Bilhete de Camilo', categoria: 'Documento',
+    descricao: 'Um bilhete dobrado atrás da cômoda: “M. — conferi os lançamentos. Não vou encobrir isso. Depois da apresentação, no meu quarto. Traga o livro original.” A letra é de Camilo. A inicial pode corresponder a mais de uma pessoa.',
+    origem: 'Quarto de Camilo'
+  },
+  {
+    id: 'registro-chave', cena: 'recepcao', acao: 'Conferir o registro das chaves',
+    titulo: 'Registro da chave-mestra', categoria: 'Registro de acesso',
+    descricao: 'A cópia do livro de chaves mostra que Matteo retirou a chave-mestra sob a justificativa de uma inspeção de rotina. O horário foi anotado, mas a devolução está sem assinatura. Jaqueline confirma que o procedimento correto exigia duas rubricas.',
+    origem: 'Recepção'
+  },
+  {
+    id: 'livro-caixa', cena: 'sala-funcionarios', acao: 'Examinar o livro de despesas',
+    titulo: 'Lançamentos adulterados', categoria: 'Documento financeiro',
+    descricao: 'O livro de despesas registra reposições de objetos que nunca chegaram ao estoque. As autorizações aparecem sob as iniciais M. e foram lançadas como manutenção. Os valores coincidem com reclamações antigas de hóspedes sobre pertences desaparecidos.',
+    origem: 'Sala dos funcionários'
+  },
+  {
+    id: 'registro-limpeza', cena: 'corredor-servico', acao: 'Verificar a folha de limpeza',
+    titulo: 'Folha de serviço do corredor', categoria: 'Linha do tempo',
+    descricao: 'A folha assinada por Donna indica que o corredor superior estava limpo antes da meia-noite. Depois disso, alguém passou pela área de serviço sem registrar a circulação. A anotação ajuda a separar os horários de rotina do movimento extraordinário.',
+    origem: 'Corredor de serviço'
+  },
+  {
+    id: 'barro-jardim', cena: 'jardim', acao: 'Examinar a passagem lateral',
+    titulo: 'Barro da passagem lateral', categoria: 'Vestígio',
+    descricao: 'A passagem lateral do jardim está marcada por pegadas recentes. O barro escuro é igual ao encontrado junto à escada de serviço do andar superior. Jassir explica que aquela passagem costuma ser usada por funcionários que querem evitar o saguão.',
+    origem: 'Jardim'
+  },
+  {
+    id: 'relato-thomas', cena: 'bar', acao: 'Reconstituir o movimento do bar',
+    titulo: 'Relato sobre a pasta de documentos', categoria: 'Testemunho',
+    descricao: 'Ao rever o movimento da noite, Thomas recorda ter visto Matteo levando uma pasta rígida em direção ao corredor de serviço, embora tivesse dito que encerraria o expediente no térreo. Sullivan confirma que Matteo não voltou ao bar naquela parte da noite.',
+    origem: 'Bar'
+  }
+];
+const deducoesFinais = [
+  { id: 'deducao-motivo-financeiro', titulo: 'O motivo: os desvios do caixa', categoria: 'Conclusão investigativa', descricao: 'Os lançamentos falsos mostram que alguém usava a rotina administrativa para encobrir o desaparecimento de objetos dos hóspedes. O bilhete de Camilo indica que ele descobriu a fraude e exigiu a apresentação do livro original.', origem: 'Bilhete de Camilo + livro de despesas' },
+  { id: 'deducao-acesso-matteo', titulo: 'O acesso: a chave sem devolução', categoria: 'Conclusão investigativa', descricao: 'O registro incompleto da chave-mestra, somado à circulação fora da rotina, demonstra que Matteo teve oportunidade de chegar ao quarto sem chamar a atenção dos hóspedes. O acesso, isoladamente, não prova autoria; precisa ser lido com o motivo e os demais vestígios.', origem: 'Registro da chave + folha de serviço + relato de Thomas' },
+  { id: 'deducao-rota-jardim', titulo: 'A rota: a passagem lateral', categoria: 'Conclusão investigativa', descricao: 'O barro da passagem lateral coincide com o vestígio na escada de serviço. Isso explica como alguém poderia evitar a recepção depois de subir ao andar dos quartos. O caminho confirma a movimentação, não a identidade de quem o percorreu.', origem: 'Barro do jardim + registros de circulação' }
+];
+const deducoesObrigatorias = [
+  'relacao-envolvidos-danni-donna',
+  'relacao-envolvidos-jaqueline-matteo',
+  'relacao-envolvidos-margaret-camilo',
+  'relacao-envolvidos-snevak-jassir',
+  'relacao-envolvidos-sullivan-thomas',
+  'deducao-motivo-financeiro',
+  'deducao-acesso-matteo',
+  'deducao-rota-jardim'
+];
+function configurarRoteiroFinal() {
+  desfecho.configurar({
+    candidatos: [
+      ['jaqueline','Jaqueline'],['margaret','Margaret'],['sullivan','Sullivan'],['thomas','Thomas'],
+      ['danni','Danni'],['donna','Donna'],['snevak','Snevak'],['matteo','Matteo'],['jassir','Jassir'],['camilo','Camilo']
+    ].map(([id,nome]) => ({ id, nome })),
+    culpadosCorretos: ['matteo'],
+    requerDeducoes: deducoesObrigatorias,
+    mensagemErro: 'A acusação não se sustenta. Uma das peças da linha do tempo contradiz sua hipótese. Releia as deduções e tente novamente.',
+    slidesErro: [
+      { kicker: 'ACUSAÇÃO INCONSISTENTE', titulo: 'Ainda há uma contradição', texto: 'A pessoa escolhida não reúne motivo, acesso e ligação com os documentos. O investigador decide não insistir sem rever os registros.' }
+    ],
+    slidesVitoria: [
+      { kicker: 'HOTEL BELLADONNA · CONFRONTO FINAL', titulo: 'A inicial no bilhete', texto: 'O investigador coloca sobre a mesa o bilhete de Camilo, o livro de despesas e o registro da chave-mestra. A inicial “M.” deixa de ser uma suspeita vaga quando os documentos administrativos apontam para Matteo.' },
+      { kicker: 'A VERDADE VEM À TONA', titulo: 'O esquema por trás dos desaparecimentos', texto: 'Matteo vinha desviando objetos de hóspedes e escondendo as perdas em lançamentos falsos de manutenção. Como responsável pela equipe, conseguia alterar escalas e justificar acessos. Camilo percebeu as irregularidades ao encontrar divergências nos registros e marcou um encontro para exigir o livro original.' },
+      { kicker: 'A NOITE DO CRIME', titulo: 'O último encontro', texto: 'Temendo ser denunciado, Matteo foi ao quarto de Camilo usando a chave-mestra. A conversa terminou em confronto e Camilo morreu. Matteo tentou recuperar o documento e deixar o andar pela passagem de serviço, mas a chave sem devolução, a pasta vista por Thomas e o barro da passagem lateral reconstruíram sua rota.' },
+      { kicker: 'CASO ENCERRADO', titulo: 'As peças finalmente se encaixam', texto: 'Diante das provas, Matteo não consegue sustentar sua versão. O investigador comunica a prisão e entrega os registros à polícia local. O caso do Hotel Belladonna é encerrado — mas a sequência de ocorrências na região ainda guarda perguntas que não foram respondidas.' },
+      { kicker: 'FIM DO PRIMEIRO CASO', titulo: 'O Mistério do Hotel', texto: 'Você reuniu os depoimentos, cruzou as relações e sustentou a acusação com evidências. Nem toda conexão era uma prova, mas, juntas, as peças revelaram o motivo, a oportunidade e a tentativa de encobrir o crime. FIM.' }
+    ]
+  });
+  retornoAposAcusacaoErrada = () => {};
+}
+function registrarEvidenciaDoCaso(id) {
+  const evidencia = evidenciasDoCaso.find(item => item.id === id);
+  if (!evidencia) return;
+  const resultado = investigacao.registrar(evidencia);
+  if (resultado.nova) {
+    const ids = new Set(investigacao.listar().map(item => item.id));
+    const deducoes = [
+      { id: 'deducao-motivo-financeiro', requisitos: ['bilhete-camilo','livro-caixa'] },
+      { id: 'deducao-acesso-matteo', requisitos: ['registro-chave','registro-limpeza','relato-thomas'] },
+      { id: 'deducao-rota-jardim', requisitos: ['barro-jardim','registro-limpeza'] }
+    ];
+    deducoes.forEach(regra => {
+      if (regra.requisitos.every(chave => ids.has(chave))) {
+        const deducao = deducoesFinais.find(item => item.id === regra.id);
+        if (deducao) investigacao.registrarDeducao(deducao);
+      }
+    });
+    if (!elementos.caderno.classList.contains('is-hidden')) renderizarCaderno();
+    atualizarObjetivo('NOVAS EVIDÊNCIAS REGISTRADAS — CONSULTE O CADERNO');
+  }
+}
+function investigacaoProntaParaAcusacao() {
+  const pistas = new Set(investigacao.listar().map(item => item.id));
+  const deducoes = new Set(investigacao.listarDeducoes().map(item => item.id));
+  return quadro.podeFecharCaso() &&
+    quadro.progresso().reconstruido &&
+    evidenciasDoCaso.every(item => pistas.has(item.id)) &&
+    deducoesObrigatorias.every(id => deducoes.has(id));
+}
+
 const locaisTerreo = [
   'recepcao',
   'salao',
@@ -229,6 +335,7 @@ function iniciarPrimeiraNoite() {
   interrogatorio.reiniciar();
   confronto.reiniciar();
   desfecho.reiniciarTentativas();
+  configurarRoteiroFinal();
   atualizarObjetivo();
   carregarCena('recepcao');
 }
@@ -562,6 +669,36 @@ function desenharAcoesDaCena(idCena) {
     nota.className = 'action-note';
     nota.textContent = 'Exame inicial registrado. Continue investigando o quarto e converse com os funcionários.';
     elementos.acoes.appendChild(nota);
+  }
+
+  if (crimeRevelado) {
+    evidenciasDoCaso.filter(item => item.cena === idCena && !investigacao.temPista(item.id)).forEach(item => {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'action-button action-button-primary';
+      botao.textContent = item.acao;
+      botao.addEventListener('click', () => {
+        registrarEvidenciaDoCaso(item.id);
+        botao.disabled = true;
+        botao.textContent = 'Registrado no caderno ✓';
+      });
+      elementos.acoes.appendChild(botao);
+    });
+    if (idCena === 'recepcao') {
+      const notaFinal = document.createElement('span');
+      notaFinal.className = 'action-note';
+      if (investigacaoProntaParaAcusacao()) {
+        const acusar = document.createElement('button');
+        acusar.type = 'button';
+        acusar.className = 'action-button action-button-primary';
+        acusar.textContent = 'Apresentar a acusação final';
+        acusar.addEventListener('click', abrirSelecaoCulpado);
+        elementos.acoes.appendChild(acusar);
+      } else {
+        notaFinal.textContent = 'A acusação final será liberada quando todas as evidências, deduções e cinco conexões do caderno estiverem completas.';
+        elementos.acoes.appendChild(notaFinal);
+      }
+    }
   }
 }
 
