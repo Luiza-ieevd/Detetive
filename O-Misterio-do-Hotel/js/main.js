@@ -645,26 +645,147 @@ function renderizarCaderno() {
 }
 
 function renderizarQuadroDeEnvolvidos() {
- const envolvidos=quadro.listarEnvolvidos(), relacoes=quadro.listarRelacoes(), progresso=quadro.progresso();
- elementos.conteudoCaderno.replaceChildren();
- const intro=document.createElement('p'); intro.className='notebook-board-intro'; intro.textContent='Cruze duas pessoas que já foram descobertas. As conexões confirmadas viram novas notas e ajudam a reconstruir a noite.'; elementos.conteudoCaderno.appendChild(intro);
- const cont=document.createElement('div'); cont.className='notebook-board-progress'; cont.textContent='CONEXÕES CONFIRMADAS: '+progresso.concluidas+' / '+progresso.total; elementos.conteudoCaderno.appendChild(cont);
- const controles=document.createElement('div'); controles.className='notebook-pair-controls';
- const a=document.createElement('select'), b=document.createElement('select'); a.setAttribute('aria-label','Primeiro envolvido'); b.setAttribute('aria-label','Segundo envolvido');
- a.add(new Option('Selecione a primeira pessoa','')); b.add(new Option('Selecione a segunda pessoa',''));
- envolvidos.forEach(p=>{a.add(new Option(p.nome,p.id));b.add(new Option(p.nome,p.id));});
- const cruzar=document.createElement('button'); cruzar.type='button'; cruzar.className='notebook-analyze'; cruzar.textContent='CRUZAR INFORMAÇÕES'; cruzar.disabled=envolvidos.length<2;
- cruzar.addEventListener('click',()=>{const r=quadro.relacionar(a.value,b.value);elementos.retornoAnalise.textContent=r.mensagem;if(r.nova)renderizarQuadroDeEnvolvidos();});
- controles.append(a,b,cruzar); elementos.conteudoCaderno.appendChild(controles);
- const lista=document.createElement('div'); lista.className='notebook-connection-list';
- if(!relacoes.length){const vazio=document.createElement('p');vazio.className='notebook-empty';vazio.textContent='Nenhuma conexão confirmada. Converse com as pessoas do hotel para desbloqueá-las aqui.';lista.appendChild(vazio);}
- relacoes.forEach(r=>{const card=document.createElement('article');card.className='notebook-entry notebook-connection-entry';const cat=document.createElement('span');cat.className='notebook-category';cat.textContent='CONEXÃO DESCOBERTA';const title=document.createElement('h3');title.textContent=r.titulo;const desc=document.createElement('p');desc.textContent=r.descricao;card.append(cat,title,desc);lista.appendChild(card);});
- elementos.conteudoCaderno.appendChild(lista);
- const fechar=document.createElement('button');fechar.type='button';fechar.className='notebook-analyze notebook-close-case';fechar.textContent='RECONSTRUIR A HISTÓRIA DO CASO';fechar.disabled=!quadro.podeFecharCaso();fechar.title=fechar.disabled?'Confirme todas as conexões para reconstruir o caso.':'Todas as conexões necessárias foram reunidas.';
- fechar.addEventListener('click',()=>{const r=quadro.reconstruirCaso();if(!r.sucesso){elementos.retornoAnalise.textContent=r.mensagem;return;}fecharCaderno();exibirSlidesDesfecho(r.slides);});
- elementos.conteudoCaderno.appendChild(fechar);
-}
+  const envolvidos = quadro.listarEnvolvidos();
+  const relacoes = quadro.listarRelacoes();
+  const progresso = quadro.progresso();
+  elementos.conteudoCaderno.replaceChildren();
 
+  const intro = document.createElement('p');
+  intro.className = 'notebook-board-intro';
+  intro.textContent = 'Cruze os depoimentos de duas pessoas. Uma conexão correta gera uma nota permanente nas Deduções. Você pode investigar em qualquer ordem.';
+  elementos.conteudoCaderno.appendChild(intro);
+
+  const cont = document.createElement('div');
+  cont.className = 'notebook-board-progress';
+  cont.textContent = 'PROGRESSO DA RECONSTRUÇÃO · ' + progresso.concluidas + ' / ' + progresso.total + ' CONEXÕES (' + progresso.percentual + '%)';
+  elementos.conteudoCaderno.appendChild(cont);
+
+  const barra = document.createElement('div');
+  barra.className = 'notebook-progress-track';
+  const preenchimento = document.createElement('span');
+  preenchimento.style.width = progresso.percentual + '%';
+  barra.appendChild(preenchimento);
+  elementos.conteudoCaderno.appendChild(barra);
+
+  const status = document.createElement('p');
+  status.className = 'notebook-board-status';
+  status.setAttribute('aria-live', 'polite');
+  status.textContent = envolvidos.length < 2
+    ? 'Converse com pelo menos duas pessoas para começar a cruzar os relatos.'
+    : progresso.reconstruido
+      ? 'Reconstrução concluída. As notas também estão disponíveis na aba Deduções.'
+      : 'Envolvidos descobertos: ' + envolvidos.length + ' de 10. Selecione duas pessoas abaixo.';
+  elementos.conteudoCaderno.appendChild(status);
+
+  const controles = document.createElement('div');
+  controles.className = 'notebook-pair-controls';
+  const a = document.createElement('select');
+  const b = document.createElement('select');
+  a.setAttribute('aria-label', 'Primeiro envolvido');
+  b.setAttribute('aria-label', 'Segundo envolvido');
+  a.add(new Option('Selecione a primeira pessoa', ''));
+  b.add(new Option('Selecione a segunda pessoa', ''));
+  envolvidos.forEach(p => {
+    a.add(new Option(p.nome, p.id));
+    b.add(new Option(p.nome, p.id));
+  });
+  const cruzar = document.createElement('button');
+  cruzar.type = 'button';
+  cruzar.className = 'notebook-analyze';
+  cruzar.textContent = 'CRUZAR INFORMAÇÕES';
+  const atualizarBotao = () => {
+    cruzar.disabled = envolvidos.length < 2 || progresso.reconstruido || !a.value || !b.value || a.value === b.value;
+  };
+  a.addEventListener('change', atualizarBotao);
+  b.addEventListener('change', atualizarBotao);
+  atualizarBotao();
+  cruzar.addEventListener('click', () => {
+    const resultado = quadro.relacionar(a.value, b.value);
+    if (resultado.nova && resultado.registro) {
+      investigacao.registrarDeducao(resultado.registro);
+      renderizarQuadroDeEnvolvidos();
+      const mensagem = document.createElement('p');
+      mensagem.className = 'notebook-board-status is-success';
+      mensagem.textContent = resultado.mensagem;
+      elementos.conteudoCaderno.insertBefore(mensagem, elementos.conteudoCaderno.children[3] || null);
+      return;
+    }
+    status.textContent = resultado.mensagem;
+    status.classList.toggle('is-warning', !resultado.sucesso);
+  });
+  controles.append(a, b, cruzar);
+  elementos.conteudoCaderno.appendChild(controles);
+
+  const lista = document.createElement('div');
+  lista.className = 'notebook-connection-list';
+  if (!relacoes.length) {
+    const vazio = document.createElement('p');
+    vazio.className = 'notebook-empty';
+    vazio.textContent = 'Nenhuma conexão confirmada ainda. Os pares corretos aparecem à medida que você conhece os envolvidos.';
+    lista.appendChild(vazio);
+  }
+  relacoes.forEach((relacao, indice) => {
+    const card = document.createElement('article');
+    card.className = 'notebook-entry notebook-connection-entry';
+    const cat = document.createElement('span');
+    cat.className = 'notebook-category';
+    cat.textContent = 'NOTA ' + String(indice + 1).padStart(2, '0') + ' · CONEXÃO CONFIRMADA';
+    const title = document.createElement('h3');
+    title.textContent = relacao.titulo;
+    const desc = document.createElement('p');
+    desc.textContent = relacao.descricao;
+    const pessoas = document.createElement('small');
+    pessoas.textContent = 'ENVOLVIDOS: ' + relacao.pessoas.map(id => envolvidos.find(p => p.id === id)?.nome || id).join(' + ');
+    card.append(cat, title, desc, pessoas);
+    lista.appendChild(card);
+  });
+  elementos.conteudoCaderno.appendChild(lista);
+
+  const fechar = document.createElement('button');
+  fechar.type = 'button';
+  fechar.className = 'notebook-analyze notebook-close-case';
+  fechar.textContent = progresso.reconstruido ? 'RECONSTRUÇÃO JÁ CONCLUÍDA' : 'RECONSTRUIR A HISTÓRIA DO CASO';
+  fechar.disabled = !quadro.podeFecharCaso() || progresso.reconstruido;
+  fechar.title = fechar.disabled && !progresso.reconstruido
+    ? 'Confirme todas as conexões para reconstruir o caso.'
+    : 'Reunir as cinco conexões em uma linha de investigação.';
+  fechar.addEventListener('click', () => {
+    const resultado = quadro.reconstruirCaso();
+    if (!resultado.sucesso) {
+      status.textContent = resultado.mensagem;
+      return;
+    }
+    renderizarQuadroDeEnvolvidos();
+    const bloco = document.createElement('section');
+    bloco.className = 'notebook-reconstruction';
+    const titulo = document.createElement('h3');
+    titulo.textContent = 'RECONSTRUÇÃO DO CASO · PRIMEIRA ETAPA CONCLUÍDA';
+    bloco.appendChild(titulo);
+    resultado.slides.forEach(slide => {
+      const artigo = document.createElement('article');
+      artigo.className = 'notebook-entry';
+      const rotulo = document.createElement('span');
+      rotulo.className = 'notebook-category';
+      rotulo.textContent = slide.kicker;
+      const subtitulo = document.createElement('h3');
+      subtitulo.textContent = slide.titulo;
+      const texto = document.createElement('p');
+      texto.textContent = slide.texto;
+      artigo.append(rotulo, subtitulo, texto);
+      bloco.appendChild(artigo);
+    });
+    elementos.conteudoCaderno.appendChild(bloco);
+    bloco.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  elementos.conteudoCaderno.appendChild(fechar);
+
+  if (progresso.reconstruido) {
+    const aviso = document.createElement('p');
+    aviso.className = 'notebook-board-status is-success';
+    aviso.textContent = 'A reconstrução foi registrada. Continue interrogando os envolvidos e confrontando os depoimentos com as pistas antes de tirar uma conclusão.';
+    elementos.conteudoCaderno.appendChild(aviso);
+  }
+}
 function analisarPistasSelecionadas() {
   const a = elementos.pistaA.value;
   const b = elementos.pistaB.value;
