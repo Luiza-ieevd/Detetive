@@ -286,7 +286,7 @@ function registrarEvidenciaDoCaso(id) {
       }
     });
     if (!elementos.caderno.classList.contains('is-hidden')) renderizarCaderno();
-    atualizarObjetivo('NOVAS EVIDÊNCIAS REGISTRADAS — CONSULTE O CADERNO');
+    atualizarObjetivo();
   }
 }
 function investigacaoProntaParaAcusacao() {
@@ -465,7 +465,29 @@ function iniciarPrimeiraNoite() {
 
 function atualizarObjetivo(mensagem = '') {
   if (crimeRevelado) {
-    elementos.objetivo.textContent = mensagem || 'OBJETIVO: INVESTIGUE O QUARTO DE CAMILO';
+    const pistas = new Set(investigacao.listar().map(item => item.id));
+    const evidenciasEncontradas = evidenciasDoCaso.filter(item => pistas.has(item.id)).length;
+    const progresso = quadro.progresso();
+
+    if (mensagem) {
+      elementos.objetivo.textContent = mensagem;
+    } else if (!pistas.has('camilo-encontrado')) {
+      elementos.objetivo.textContent = 'OBJETIVO: EXAMINE O QUARTO DE CAMILO';
+    } else if (evidenciasEncontradas < evidenciasDoCaso.length) {
+      elementos.objetivo.textContent = `INVESTIGAÇÃO: ${evidenciasEncontradas}/6 EVIDÊNCIAS — CONSULTE O CADERNO`;
+    } else if (quadro.listarEnvolvidos().length < 10) {
+      elementos.objetivo.textContent = 'INVESTIGAÇÃO: CONVERSE COM TODOS OS ENVOLVIDOS';
+    } else if (!quadro.podeFecharCaso()) {
+      elementos.objetivo.textContent = `CADERNO: ${progresso.concluidas}/5 CONEXÕES CONFIRMADAS`;
+    } else if (!progresso.reconstruido) {
+      elementos.objetivo.textContent = 'CADERNO: RECONSTRUA A HISTÓRIA DO CASO';
+    } else if (!pistas.has('contradicao-matteo')) {
+      elementos.objetivo.textContent = 'OBJETIVO: CONFRONTE MATTEO COM O LIVRO DE DESPESAS';
+    } else if (!investigacaoProntaParaAcusacao()) {
+      elementos.objetivo.textContent = 'OBJETIVO: REVISE AS DEDUÇÕES NO CADERNO';
+    } else {
+      elementos.objetivo.textContent = 'OBJETIVO: VOLTE À RECEPÇÃO E APRESENTE A ACUSAÇÃO';
+    }
   } else if (noiteEncerrada) {
     elementos.objetivo.textContent = 'A MADRUGADA — ALGO ACONTECEU NO HOTEL';
   } else if (andarSuperiorLiberado) {
@@ -839,6 +861,7 @@ function examinarLocalDoCrime() {
   elementos.retornoAnalise.textContent = resultado.nova
     ? 'Nova informação registrada no caderno.'
     : 'Essa informação já está registrada.';
+  atualizarObjetivo();
 }
 
 function abrirCaderno() {
@@ -964,6 +987,7 @@ function renderizarQuadroDeEnvolvidos() {
     const resultado = quadro.relacionar(a.value, b.value);
     if (resultado.nova && resultado.registro) {
       investigacao.registrarDeducao(resultado.registro);
+      atualizarObjetivo();
       renderizarQuadroDeEnvolvidos();
       const mensagem = document.createElement('p');
       mensagem.className = 'notebook-board-status is-success';
@@ -1016,6 +1040,7 @@ function renderizarQuadroDeEnvolvidos() {
       status.textContent = resultado.mensagem;
       return;
     }
+    atualizarObjetivo();
     renderizarQuadroDeEnvolvidos();
     elementos.conteudoCaderno.querySelector('.notebook-reconstruction')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -1175,6 +1200,7 @@ function executarConfronto(idConfronto, idPersonagem, evidenciaId) {
     return;
   }
 
+  atualizarObjetivo();
   const nomes = {
     jaqueline: 'Jaqueline', margaret: 'Margaret', camilo: 'Camilo',
     sullivan: 'Sullivan', thomas: 'Thomas',
