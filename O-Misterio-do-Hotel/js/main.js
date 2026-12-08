@@ -190,8 +190,8 @@ const deducoesFinais = [
 const deducoesObrigatorias = [
   'relacao-envolvidos-danni-donna',
   'relacao-envolvidos-jaqueline-matteo',
-  'relacao-envolvidos-margaret-camilo',
-  'relacao-envolvidos-snevak-jassir',
+  'relacao-envolvidos-camilo-margaret',
+  'relacao-envolvidos-jassir-snevak',
   'relacao-envolvidos-sullivan-thomas',
   'deducao-motivo-financeiro',
   'deducao-acesso-matteo',
@@ -679,8 +679,8 @@ function desenharAcoesDaCena(idCena) {
       botao.textContent = item.acao;
       botao.addEventListener('click', () => {
         registrarEvidenciaDoCaso(item.id);
-        botao.disabled = true;
-        botao.textContent = 'Registrado no caderno ✓';
+        desenharAcoesDaCena(cenaAtual);
+
       });
       elementos.acoes.appendChild(botao);
     });
