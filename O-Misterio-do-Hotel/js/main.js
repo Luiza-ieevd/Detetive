@@ -292,7 +292,8 @@ function registrarEvidenciaDoCaso(id) {
 function investigacaoProntaParaAcusacao() {
   const pistas = new Set(investigacao.listar().map(item => item.id));
   const deducoes = new Set(investigacao.listarDeducoes().map(item => item.id));
-  return quadro.podeFecharCaso() &&
+  return pistas.has('camilo-encontrado') &&
+    quadro.podeFecharCaso() &&
     quadro.progresso().reconstruido &&
     evidenciasDoCaso.every(item => pistas.has(item.id)) &&
     pistas.has('contradicao-matteo') &&
