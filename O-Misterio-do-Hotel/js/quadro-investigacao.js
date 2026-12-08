@@ -1,0 +1,39 @@
+// Quadro de relações do Hotel Belladonna: as conexões podem ser descobertas em qualquer ordem.
+const elenco = [
+  ['jaqueline','Jaqueline'],['margaret','Margaret'],['camilo','Camilo'],
+  ['sullivan','Sullivan'],['thomas','Thomas'],['danni','Danni'],
+  ['donna','Donna'],['snevak','Snevak'],['matteo','Matteo'],['jassir','Jassir']
+].map(([id,nome])=>({id,nome}));
+const conexoes = [
+  {pessoas:['margaret','camilo'],titulo:'Margaret e Camilo — uma parceria sob tensão',descricao:'A relação profissional e pessoal entre os dois era mais próxima do que parecia. A apresentação daquela noite era importante para ambos, mas havia algo que ainda precisavam resolver. Essa ligação estabelece o que estava em jogo antes do ocorrido.'},
+  {pessoas:['jaqueline','matteo'],titulo:'Jaqueline e Matteo — o controle da rotina',descricao:'A recepção e a organização dos funcionários tinham acesso a informações diferentes, mas complementares. Horários, circulação e responsabilidades não estavam concentrados em uma única pessoa. É preciso cruzar o que era registrado com o que de fato acontecia.'},
+  {pessoas:['danni','donna'],titulo:'Danni e Donna — os corredores de serviço',descricao:'As tarefas de apoio e limpeza faziam as duas circularem por áreas que os hóspedes raramente observavam. Seus relatos ajudam a reconstituir quais espaços estavam acessíveis e como a movimentação interna podia passar despercebida.'},
+  {pessoas:['sullivan','thomas'],titulo:'Sullivan e Thomas — o movimento do salão',descricao:'O bar e o salão eram pontos de passagem durante a apresentação. Sullivan observava o balcão; Thomas circulava entre as mesas. Juntos, os dois lados da rotina ajudam a organizar os acontecimentos e comparar os relatos sobre quem esteve por perto.'},
+  {pessoas:['snevak','jassir'],titulo:'Snevak e Jassir — os limites do hotel',descricao:'A cozinha e a área externa seguiam rotinas próprias, mas ambas dependiam dos horários e da circulação dos funcionários. Essa conexão amplia a linha do tempo para além dos espaços sociais e ajuda a conferir a movimentação descrita.'}
+];
+const descobertos=new Set(), confirmadas=new Map();
+export function reiniciar(){descobertos.clear();confirmadas.clear();}
+export function desbloquear(ids=[]){ids.forEach(id=>{if(elenco.some(p=>p.id===id))descobertos.add(id);});return listarEnvolvidos();}
+export function listarEnvolvidos(){return elenco.filter(p=>descobertos.has(p.id));}
+export function listarRelacoes(){return [...confirmadas.values()];}
+export function progresso(){return {concluidas:confirmadas.size,total:conexoes.length};}
+export function relacionar(a,b){
+ if(!a||!b)return {sucesso:false,nova:false,mensagem:'Selecione duas pessoas para cruzar as informações.'};
+ if(a===b)return {sucesso:false,nova:false,mensagem:'Escolha duas pessoas diferentes.'};
+ if(!descobertos.has(a)||!descobertos.has(b))return {sucesso:false,nova:false,mensagem:'Converse com essas pessoas antes de cruzar os relatos.'};
+ const regra=conexoes.find(r=>r.pessoas.includes(a)&&r.pessoas.includes(b));
+ if(!regra)return {sucesso:false,nova:false,mensagem:'Essas duas informações ainda não formam uma conexão comprovada. Continue investigando e tente outro cruzamento.'};
+ const chave=[...regra.pessoas].sort().join('|');
+ if(confirmadas.has(chave))return {sucesso:true,nova:false,mensagem:'Essa conexão já está registrada no caderno.'};
+ confirmadas.set(chave,Object.freeze({titulo:regra.titulo,descricao:regra.descricao,pessoas:[...regra.pessoas]}));
+ return {sucesso:true,nova:true,mensagem:'Nova conexão confirmada e registrada no caderno.'};
+}
+export function podeFecharCaso(){return confirmadas.size===conexoes.length;}
+export function reconstruirCaso(){
+ if(!podeFecharCaso())return {sucesso:false,mensagem:'Ainda faltam conexões para reconstruir a história completa.'};
+ return {sucesso:true,slides:[
+  {kicker:'HOTEL BELLADONNA · RECONSTRUÇÃO',titulo:'As peças começam a se encaixar',texto:'A morte de Camilo não pode ser entendida olhando apenas para o quarto. A apresentação, a relação entre Camilo e Margaret e a rotina do hotel formam o primeiro pedaço da história. O que parecia uma noite comum escondia tensões e informações que não estavam reunidas em um único lugar.'},
+  {kicker:'A LINHA DO TEMPO',titulo:'Cada setor guardava uma parte',texto:'Os relatos da recepção, da equipe, do bar, do salão, da cozinha e da área externa permitem comparar horários e circulação. Nenhuma pessoa tinha a visão completa sozinha. Foi cruzando essas versões que o investigador conseguiu separar coincidências de conexões relevantes.'},
+  {kicker:'CASO RECONSTRUÍDO',titulo:'O silêncio também fazia parte da história',texto:'As conexões revelam que havia mais de uma pessoa com informações importantes sobre aquela noite. Algumas relações explicam oportunidades e movimentações; outras mostram o que cada um poderia saber. O investigador reuniu as peças necessárias para apresentar sua reconstrução — sem confundir proximidade com culpa.'}
+ ]};
+}
