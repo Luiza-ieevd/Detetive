@@ -138,7 +138,7 @@ const cenarios = {
   },
   'quarto-camilo': {
     nome: 'Quarto de Camilo',
-    imagem: 'assets/cenarios/cena-descoberta/cena1.jpg',
+    imagem: 'assets/cenarios/andar-superior/quartocamilo.png',
     descricao: 'O investigador desperta com a movimentação incomum no corredor. No quarto de Camilo, a noite terminou de uma maneira terrível: o músico foi encontrado morto. A partir deste momento, cada pessoa no hotel pode ter algo importante a contar — ou algo a esconder.',
     acessos: ['corredor-superior'],
     andar: 'crime'
@@ -234,6 +234,16 @@ function configurarRoteiroFinal() {
     ]
   });
   retornoAposAcusacaoErrada = () => carregarCena('recepcao');
+  // Relações entre pistas usadas pelo botão "Analisar" do caderno.
+  // A dedução financeira e a rota lateral também podem ser descobertas manualmente.
+  investigacao.adicionarRelacao({
+    pistas: ['bilhete-camilo', 'livro-caixa'],
+    deducao: deducoesFinais.find(item => item.id === 'deducao-motivo-financeiro')
+  });
+  investigacao.adicionarRelacao({
+    pistas: ['barro-jardim', 'registro-limpeza'],
+    deducao: deducoesFinais.find(item => item.id === 'deducao-rota-jardim')
+  });
   if (!roteiroInteracoesRegistrado) {
     [
       {
@@ -908,6 +918,7 @@ function examinarLocalDoCrime() {
     origem: 'Quarto de Camilo',
     desbloqueadaEm: 'Após a sequência cinematográfica do crime'
   });
+  desenharAcoesDaCena(cenaAtual);
   abrirCaderno();
   elementos.retornoAnalise.textContent = resultado.nova
     ? 'Nova informação registrada no caderno.'
