@@ -9,6 +9,9 @@ const relacoes = [];
 export function reiniciar() {
   pistas.clear();
   deducoes.clear();
+  // As regras também são cadastradas pelo roteiro ao iniciar uma nova partida.
+  // Limpá-las evita carregar relações antigas de uma execução anterior.
+  relacoes.length = 0;
 }
 
 export function registrar(pista) {
