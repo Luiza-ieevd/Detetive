@@ -12,6 +12,8 @@ function listaValida(valor) {
 }
 
 export function reiniciar() {
+  // Os confrontos são cadastrados pelo roteiro ao iniciar cada partida.
+  confrontos.clear();
   confrontosResolvidos.clear();
 }
 
