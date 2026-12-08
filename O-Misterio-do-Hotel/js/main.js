@@ -95,7 +95,7 @@ const cenarios = {
   },
   cozinha: {
     nome: 'Cozinha',
-    imagem: null,
+    imagem: 'assets/cenarios/terreo/cozinha.png',
     fundo: 'radial-gradient(ellipse at 72% 18%, rgba(238,169,91,.28), transparent 24%), linear-gradient(180deg, transparent 0 58%, rgba(12,10,10,.78) 59% 100%), repeating-linear-gradient(0deg, rgba(220,190,150,.08) 0 1px, transparent 1px 54px), repeating-linear-gradient(90deg, rgba(220,190,150,.06) 0 1px, transparent 1px 72px), linear-gradient(115deg, #79563a 0%, #493326 42%, #292020 72%, #111216 100%)',
     descricao: 'A cozinha está quente e movimentada. Snevak supervisiona o preparo dos últimos pedidos e não parece gostar de visitas no meio do expediente.',
     acessos: ['corredor-servico'],
