@@ -348,15 +348,56 @@ function mostrarPistaEncontrada(pista) {
   elementos.acoes.prepend(cartao);
   cartao.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-function investigacaoProntaParaAcusacao() {
+function obterPendenciasAcusacao() {
   const pistas = new Set(investigacao.listar().map(item => item.id));
   const deducoes = new Set(investigacao.listarDeducoes().map(item => item.id));
-  return pistas.has('camilo-encontrado') &&
-    quadro.podeFecharCaso() &&
-    quadro.progresso().reconstruido &&
-    evidenciasDoCaso.every(item => pistas.has(item.id)) &&
-    pistas.has('contradicao-matteo') &&
-    deducoesObrigatorias.every(id => deducoes.has(id));
+  const pendencias = [];
+
+  if (!pistas.has('camilo-encontrado')) {
+    pendencias.push('Examinar o quarto de Camilo');
+  }
+
+  evidenciasDoCaso
+    .filter(item => !pistas.has(item.id))
+    .forEach(item => pendencias.push('Encontrar: ' + item.titulo));
+
+  if (quadro.listarEnvolvidos().length < 10) {
+    pendencias.push('Conversar com os dez envolvidos');
+  }
+
+  const progresso = quadro.progresso();
+  if (progresso.concluidas < progresso.total) {
+    pendencias.push('Confirmar as cinco conexões entre os personagens');
+  }
+
+  if (!progresso.reconstruido) {
+    pendencias.push('Reconstruir a história no caderno');
+  }
+
+  const nomesDeducoes = {
+    'deducao-motivo-financeiro': 'Confirmar o motivo financeiro',
+    'deducao-acesso-matteo': 'Confirmar o acesso pela chave-mestra',
+    'deducao-rota-jardim': 'Confirmar a rota da passagem lateral',
+    'relacao-envolvidos-danni-donna': 'Cruzar os relatos de Danni e Donna',
+    'relacao-envolvidos-jaqueline-matteo': 'Cruzar os relatos de Jaqueline e Matteo',
+    'relacao-envolvidos-camilo-margaret': 'Cruzar os relatos de Camilo e Margaret',
+    'relacao-envolvidos-jassir-snevak': 'Cruzar os relatos de Jassir e Snevak',
+    'relacao-envolvidos-sullivan-thomas': 'Cruzar os relatos de Sullivan e Thomas'
+  };
+
+  deducoesObrigatorias
+    .filter(id => !deducoes.has(id))
+    .forEach(id => pendencias.push(nomesDeducoes[id] || 'Registrar uma dedução obrigatória'));
+
+  if (!pistas.has('contradicao-matteo')) {
+    pendencias.push('Confrontar Matteo com o livro de despesas');
+  }
+
+  return [...new Set(pendencias)];
+}
+
+function investigacaoProntaParaAcusacao() {
+  return obterPendenciasAcusacao().length === 0;
 }
 
 function renderizarResumoProgressoCaderno() {
@@ -1226,6 +1267,12 @@ function mostrarNarracao(texto) {
 }
 
 function abrirSelecaoCulpado() {
+  const pendencias = obterPendenciasAcusacao();
+  if (pendencias.length) {
+    elementos.retornoAnalise.textContent = 'A acusação ainda não pode ser apresentada. Falta concluir: ' + pendencias.join('; ') + '.';
+    atualizarObjetivo();
+    return false;
+  }
   const dados = desfecho.obterConfiguracaoPublica();
   elementos.listaSuspeitos.replaceChildren();
   elementos.retornoAcusacao.textContent = '';
@@ -1258,16 +1305,32 @@ function abrirSelecaoCulpado() {
 }
 
 function confirmarAcusacaoFinal() {
+  const pendencias = obterPendenciasAcusacao();
+  if (pendencias.length) {
+    elementos.retornoAcusacao.textContent = 'A investigação ainda está incompleta:\n' + pendencias.map(item => '• ' + item).join('\n');
+    return;
+  }
+
   const selecionados = [...elementos.listaSuspeitos.querySelectorAll('input[name="suspeito-final"]:checked')].map(item => item.value);
   const resultado = desfecho.avaliarAcusacao(selecionados, { deducoes: investigacao.listarDeducoes().map(item => item.id) });
-  if (resultado.motivo === 'acusacao-correta') { elementos.acusacao.classList.add('is-hidden'); exibirSlidesDesfecho(resultado.slides); return; }
+
+  if (resultado.motivo === 'acusacao-correta') {
+    elementos.acusacao.classList.add('is-hidden');
+    exibirSlidesDesfecho(resultado.slides);
+    return;
+  }
+
   if (resultado.motivo === 'acusacao-incorreta') {
-    elementos.retornoAcusacao.textContent = resultado.slides && resultado.slides.length ? resultado.slides.map(item => item.texto || '').join('\n\n') : resultado.mensagem;
+    const cenaErro = resultado.slides?.[0];
+    elementos.retornoAcusacao.textContent = cenaErro
+      ? [cenaErro.kicker, cenaErro.titulo, cenaErro.texto].filter(Boolean).join('\n\n')
+      : resultado.mensagem;
     elementos.confirmarAcusacao.disabled = true;
     elementos.tentarNovamente.classList.remove('is-hidden');
     elementos.fecharAcusacao.classList.add('is-hidden');
     return;
   }
+
   elementos.retornoAcusacao.textContent = resultado.mensagem || 'Não foi possível confirmar a acusação.';
 }
 
