@@ -1706,3 +1706,124 @@ button:focus-visible {
 @media (max-width: 420px) {
   .notebook-selects { grid-template-columns: 1fr; }
 }
+
+
+/* Encerramento definitivo: três cenas finais e créditos em tela cheia. */
+.ending-overlay {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(93, 55, 48, .34), transparent 62%),
+    linear-gradient(180deg, rgba(7, 7, 9, .84), rgba(7, 7, 9, .96));
+  background-position: center;
+  background-size: cover;
+  transition: opacity .8s ease;
+}
+.ending-card {
+  border-color: rgba(177, 138, 82, .72);
+  background: linear-gradient(135deg, rgba(34, 27, 29, .96), rgba(12, 12, 15, .96));
+  box-shadow: 0 28px 110px rgba(0,0,0,.72), 0 0 55px rgba(177,138,82,.08);
+  animation: ending-card-arrive .9s cubic-bezier(.2,.75,.25,1) both;
+}
+.ending-card .eyebrow { letter-spacing: .3em; }
+.ending-card h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
+.ending-card > p:not(.eyebrow) { font-size: clamp(1.12rem, 2vw, 1.42rem); }
+@keyframes ending-card-arrive {
+  from { opacity: 0; transform: translateY(24px) scale(.985); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.credits-screen {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 28px;
+  color: var(--paper);
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(79, 43, 47, .32), transparent 55%),
+    linear-gradient(180deg, #09090b 0%, #171316 52%, #08080a 100%);
+  opacity: 0;
+}
+.credits-screen.credits-entering { animation: credits-fade-in 2.2s ease forwards; }
+.credits-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.025) 4px),
+    radial-gradient(ellipse at center, transparent 20%, rgba(0,0,0,.72) 100%);
+}
+.credits-content {
+  position: relative;
+  width: min(100%, 680px);
+  text-align: center;
+  animation: credits-rise 2s .25s ease both;
+}
+.credits-kicker, .credits-label, .credits-thanks {
+  color: var(--gold);
+  font-size: .62rem;
+  letter-spacing: .32em;
+}
+.credits-rule {
+  width: min(280px, 62vw);
+  height: 1px;
+  margin: 24px auto;
+  background: linear-gradient(90deg, transparent, rgba(177,138,82,.9), transparent);
+  box-shadow: 0 0 16px rgba(177,138,82,.22);
+}
+.credits-content h2 {
+  margin: 0;
+  color: #f0e5d3;
+  font: 500 clamp(3.5rem, 10vw, 6.7rem)/.82 'Cormorant Garamond', serif;
+  letter-spacing: -.04em;
+}
+.credits-content h2 em { color: var(--gold); font-weight: 400; }
+.credits-label { margin: 42px 0 20px; }
+.credits-names {
+  display: grid;
+  gap: 13px;
+  color: #e8dcc5;
+  font: 500 clamp(1.15rem, 2.5vw, 1.65rem) 'Cormorant Garamond', serif;
+  letter-spacing: .2em;
+}
+.credits-rule-bottom { margin-top: 30px; }
+.credits-thanks { margin: 0 0 34px; font-size: .56rem; }
+.credits-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.credits-button {
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 1px solid rgba(177,138,82,.55);
+  background: rgba(16,15,17,.72);
+  color: var(--paper);
+  font-size: .62rem;
+  letter-spacing: .16em;
+  cursor: pointer;
+  transition: background .25s, color .25s, transform .25s;
+}
+.credits-button:hover { transform: translateY(-2px); background: rgba(177,138,82,.16); }
+.credits-button-primary { background: rgba(177,138,82,.18); color: #f0dfc3; }
+@keyframes credits-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes credits-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.notebook-finalize-button {
+  width: 100%;
+  margin-top: 20px;
+  min-height: 54px;
+  letter-spacing: .12em;
+}
+@media (max-width: 560px) {
+  .credits-screen { padding: 18px; }
+  .credits-label { margin-top: 32px; }
+  .credits-names { gap: 10px; letter-spacing: .13em; }
+  .credits-actions { flex-direction: column; }
+  .credits-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credits-screen.credits-entering,
+  .credits-content,
+  .ending-card { animation-duration: .01ms !important; }
+}
