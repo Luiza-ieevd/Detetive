@@ -1832,3 +1832,239 @@ button:focus-visible {
 .ending-card.ending-card-entering {
   animation: ending-card-arrive .85s cubic-bezier(.2,.75,.25,1) both;
 }
+
+
+/* REVISÃO DEFINITIVA DO CADERNO — tipografia compacta e melhor uso da tela */
+.notebook-overlay {
+  padding: clamp(8px, 2vh, 18px);
+  overflow-y: auto;
+}
+.notebook-card {
+  width: min(96vw, 1080px);
+  max-height: min(94vh, 900px);
+  max-height: min(94dvh, 900px);
+  padding: clamp(14px, 2vw, 24px);
+  column-gap: clamp(14px, 2vw, 24px);
+  row-gap: 7px;
+  overflow: hidden;
+}
+.notebook-heading h2 {
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  line-height: 1.05;
+}
+.notebook-heading .eyebrow {
+  margin: 0 0 3px;
+  font-size: .48rem;
+  letter-spacing: .16em;
+}
+.notebook-close {
+  padding: 0 5px;
+  font-size: 1.7rem;
+}
+.notebook-intro {
+  font-size: .78rem;
+  line-height: 1.35;
+}
+.notebook-tabs {
+  gap: 5px;
+  margin: 2px 0 0;
+}
+.notebook-tab {
+  padding: 7px 12px;
+  font-size: .56rem;
+  letter-spacing: .08em;
+}
+.notebook-content {
+  min-height: 0;
+  max-height: min(57vh, 560px);
+  max-height: min(57dvh, 560px);
+  gap: 6px;
+  padding: 0 5px 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(177,138,82,.55) rgba(0,0,0,.18);
+}
+.notebook-entry {
+  padding: 8px 10px;
+}
+.notebook-entry h3 {
+  margin: 2px 0 3px;
+  font-size: 1.02rem;
+  line-height: 1.12;
+}
+.notebook-entry p {
+  margin: 3px 0;
+  font-size: .74rem;
+  line-height: 1.34;
+}
+.notebook-entry small,
+.notebook-category {
+  font-size: .48rem;
+  line-height: 1.3;
+  letter-spacing: .075em;
+}
+.notebook-empty {
+  margin: 5px 0;
+  font-size: .92rem;
+  line-height: 1.4;
+}
+.notebook-combine {
+  padding: 2px 0 0 13px;
+}
+.notebook-combine > p:first-child {
+  margin-bottom: 7px;
+  font-size: .54rem;
+  line-height: 1.35;
+}
+.notebook-selects {
+  gap: 7px;
+}
+.notebook-selects select {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 8px;
+  font-size: .68rem;
+}
+.notebook-analyze {
+  min-height: 36px;
+  margin-top: 7px;
+  padding: 8px 11px;
+  font-size: .54rem;
+  letter-spacing: .07em;
+  line-height: 1.3;
+}
+.notebook-feedback {
+  min-height: 0;
+  margin: 6px 0 0;
+  font-size: .78rem;
+  line-height: 1.3;
+}
+.notebook-board-intro {
+  margin: 0 0 8px;
+  font-size: .72rem;
+  line-height: 1.4;
+}
+.notebook-board-progress {
+  margin: 0 0 7px;
+  font-size: .58rem;
+  line-height: 1.3;
+  letter-spacing: .07em;
+}
+.notebook-progress-track {
+  height: 5px;
+  margin-bottom: 7px;
+}
+.notebook-board-status {
+  margin: 5px 0;
+  font-size: .68rem;
+  line-height: 1.35;
+}
+.notebook-pair-controls {
+  gap: 7px;
+  margin-bottom: 9px;
+}
+.notebook-pair-controls select {
+  min-height: 36px;
+  padding: 7px 8px;
+  font-size: .68rem;
+}
+.notebook-pair-controls button {
+  min-height: 36px;
+  margin-top: 0;
+}
+.notebook-connection-list {
+  gap: 6px;
+}
+.notebook-connection-entry {
+  padding: 7px 9px;
+}
+.notebook-close-case {
+  margin-top: 9px;
+}
+.notebook-reconstruction {
+  margin-top: 9px;
+}
+.notebook-reconstruction > h3 {
+  margin: 7px 0;
+  font-size: .9rem;
+  line-height: 1.2;
+}
+.notebook-finalize-button {
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  font-size: .56rem;
+  line-height: 1.3;
+}
+@media (max-width: 700px) {
+  .notebook-overlay {
+    display: grid;
+    align-items: center;
+    padding: 7px;
+  }
+  .notebook-card {
+    width: 100%;
+    max-height: 96vh;
+    max-height: 96dvh;
+    padding: 12px;
+    row-gap: 6px;
+    overflow-y: auto;
+  }
+  .notebook-heading h2 {
+    font-size: 1.55rem;
+  }
+  .notebook-intro {
+    font-size: .7rem;
+  }
+  .notebook-tabs {
+    gap: 3px;
+  }
+  .notebook-tab {
+    min-width: 0;
+    padding: 7px 4px;
+    font-size: .52rem;
+  }
+  .notebook-content {
+    min-height: 110px;
+    max-height: 42vh;
+    max-height: 42dvh;
+    gap: 5px;
+  }
+  .notebook-entry {
+    padding: 7px 8px;
+  }
+  .notebook-entry h3 {
+    font-size: .96rem;
+  }
+  .notebook-entry p {
+    font-size: .7rem;
+    line-height: 1.32;
+  }
+  .notebook-combine {
+    margin-top: 0;
+    padding: 8px 0 0;
+  }
+  .notebook-selects,
+  .notebook-pair-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notebook-selects select,
+  .notebook-pair-controls select {
+    font-size: .66rem;
+  }
+  .notebook-pair-controls button {
+    grid-column: auto;
+  }
+}
+@media (max-height: 720px) and (min-width: 701px) {
+  .notebook-card {
+    max-height: 96vh;
+    max-height: 96dvh;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    row-gap: 5px;
+  }
+  .notebook-content {
+    max-height: 48vh;
+    max-height: 48dvh;
+  }
+}
