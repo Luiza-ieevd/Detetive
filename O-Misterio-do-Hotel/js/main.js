@@ -528,6 +528,7 @@ function atualizarObjetivo(mensagem = '') {
 }
 
 function iniciarCinematicIntroducao() {
+  window.clearTimeout(temporizadorCinematic);
   quadrosCinematicAtuais = quadrosIntroducao;
   tipoCinematic = 'introducao';
   indiceCinematic = 0;
@@ -536,6 +537,7 @@ function iniciarCinematicIntroducao() {
 }
 
 function iniciarCinematicCrime() {
+  window.clearTimeout(temporizadorCinematic);
   quadrosCinematicAtuais = quadrosCrime;
   tipoCinematic = 'crime';
   indiceCinematic = 0;
