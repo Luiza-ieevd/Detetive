@@ -34,7 +34,7 @@ def main():
 
         canvas = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
         x = (CANVAS - width) // 2
-        canvas.alpha_composite(character, (x, 0))
+        canvas.alpha_composite(character, (x, CANVAS - HEIGHT))
         canvas.save(path, format="PNG", optimize=True)
         print(f"OK {relative}: recorte {bounds}, resultado {CANVAS}x{CANVAS}")
 
