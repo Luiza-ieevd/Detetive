@@ -1431,7 +1431,7 @@ const configuracaoSprites = {
   // No roteiro a personagem se chama Danni; a pasta enviada está nomeada "dinna".
   danni: { pasta: 'dinna', arquivo: 'dinna', extensao: 'PNG' },
   dinna: { pasta: 'dinna', arquivo: 'dinna', extensao: 'PNG' },
-  donna: { pasta: 'donna', arquivo: 'donna', extensao: 'PNG' },
+  donna: { pasta: 'donna', arquivo: 'donna', arquivoFalando: 'dona', extensao: 'PNG' },
   jassir: { pasta: 'jassir', arquivo: 'jassir', extensao: 'PNG' },
   matteo: { pasta: 'matteo', arquivo: 'matteo', extensao: 'PNG' },
   snevak: { pasta: 'snevak', arquivo: 'snevak', extensao: 'PNG' },
@@ -1453,7 +1453,8 @@ function exibirSpritePersonagem(id, estado = 'parada', nome = '') {
   const extensao = estado === 'falando'
     ? (config.extensaoFalando || config.extensao)
     : config.extensao;
-  const caminho = `assets/personagens/${config.pasta}/${config.arquivo}${estado}.${extensao}`;
+  const arquivoSprite = estado === 'falando' ? (config.arquivoFalando || config.arquivo) : config.arquivo;
+  const caminho = `assets/personagens/${config.pasta}/${arquivoSprite}${estado}.${extensao}`;
   const caminhoParado = `assets/personagens/${config.pasta}/${config.arquivo}parada.${config.extensao}`;
 
   elementos.personagem.onerror = () => {
