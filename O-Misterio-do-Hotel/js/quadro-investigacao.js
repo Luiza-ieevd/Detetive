@@ -12,11 +12,13 @@ const conexoes = [
   {pessoas:['snevak','jassir'],titulo:'Snevak e Jassir — os limites do hotel',descricao:'A cozinha e a área externa seguiam rotinas próprias, mas ambas dependiam dos horários e da circulação dos funcionários. Essa conexão amplia a linha do tempo para além dos espaços sociais e ajuda a conferir a movimentação descrita.'}
 ];
 const descobertos=new Set(), confirmadas=new Map();
-export function reiniciar(){descobertos.clear();confirmadas.clear();}
+let casoReconstruido=false;
+export function reiniciar(){descobertos.clear();confirmadas.clear();casoReconstruido=false;}
 export function desbloquear(ids=[]){ids.forEach(id=>{if(elenco.some(p=>p.id===id))descobertos.add(id);});return listarEnvolvidos();}
 export function listarEnvolvidos(){return elenco.filter(p=>descobertos.has(p.id));}
 export function listarRelacoes(){return [...confirmadas.values()];}
-export function progresso(){return {concluidas:confirmadas.size,total:conexoes.length};}
+export function progresso(){return {concluidas:confirmadas.size,total:conexoes.length,percentual:Math.round(confirmadas.size/conexoes.length*100),reconstruido:casoReconstruido};}
+export function casoFoiReconstruido(){return casoReconstruido;}
 export function relacionar(a,b){
  if(!a||!b)return {sucesso:false,nova:false,mensagem:'Selecione duas pessoas para cruzar as informações.'};
  if(a===b)return {sucesso:false,nova:false,mensagem:'Escolha duas pessoas diferentes.'};
@@ -25,15 +27,17 @@ export function relacionar(a,b){
  if(!regra)return {sucesso:false,nova:false,mensagem:'Essas duas informações ainda não formam uma conexão comprovada. Continue investigando e tente outro cruzamento.'};
  const chave=[...regra.pessoas].sort().join('|');
  if(confirmadas.has(chave))return {sucesso:true,nova:false,mensagem:'Essa conexão já está registrada no caderno.'};
- confirmadas.set(chave,Object.freeze({titulo:regra.titulo,descricao:regra.descricao,pessoas:[...regra.pessoas]}));
- return {sucesso:true,nova:true,mensagem:'Nova conexão confirmada e registrada no caderno.'};
+ const registro=Object.freeze({id:'relacao-envolvidos-'+chave.replaceAll('|','-'),titulo:regra.titulo,descricao:regra.descricao,pessoas:[...regra.pessoas],categoria:'Relação entre envolvidos',origem:'Cruzamento de depoimentos no caderno'});
+ confirmadas.set(chave,registro);
+ return {sucesso:true,nova:true,registro,mensagem:'Conexão confirmada. Uma nova nota foi adicionada às deduções do caderno.'};
 }
 export function podeFecharCaso(){return confirmadas.size===conexoes.length;}
 export function reconstruirCaso(){
  if(!podeFecharCaso())return {sucesso:false,mensagem:'Ainda faltam conexões para reconstruir a história completa.'};
+ casoReconstruido=true;
  return {sucesso:true,slides:[
-  {kicker:'HOTEL BELLADONNA · RECONSTRUÇÃO',titulo:'As peças começam a se encaixar',texto:'A morte de Camilo não pode ser entendida olhando apenas para o quarto. A apresentação, a relação entre Camilo e Margaret e a rotina do hotel formam o primeiro pedaço da história. O que parecia uma noite comum escondia tensões e informações que não estavam reunidas em um único lugar.'},
-  {kicker:'A LINHA DO TEMPO',titulo:'Cada setor guardava uma parte',texto:'Os relatos da recepção, da equipe, do bar, do salão, da cozinha e da área externa permitem comparar horários e circulação. Nenhuma pessoa tinha a visão completa sozinha. Foi cruzando essas versões que o investigador conseguiu separar coincidências de conexões relevantes.'},
-  {kicker:'CASO RECONSTRUÍDO',titulo:'O silêncio também fazia parte da história',texto:'As conexões revelam que havia mais de uma pessoa com informações importantes sobre aquela noite. Algumas relações explicam oportunidades e movimentações; outras mostram o que cada um poderia saber. O investigador reuniu as peças necessárias para apresentar sua reconstrução — sem confundir proximidade com culpa.'}
+  {kicker:'HOTEL BELLADONNA · RECONSTRUÇÃO',titulo:'As peças começam a se encaixar',texto:'A morte de Camilo não pode ser entendida olhando apenas para o quarto. A apresentação, a relação entre Camilo e Margaret e a rotina do hotel formam o primeiro pedaço da história. O vínculo entre os dois explica o contexto daquela noite, mas não prova, por si só, responsabilidade de ninguém.'},
+  {kicker:'A LINHA DO TEMPO',titulo:'Cada setor guardava uma parte',texto:'Os registros da recepção e da coordenação precisam ser lidos junto aos relatos de quem circulava pelo salão, pelo bar e pelos corredores de serviço. A cozinha e a área externa completam o mapa de circulação. Cada depoimento cobre apenas uma parte; as conexões ajudam a localizar contradições e lacunas, sem transformar rotina em prova.'},
+  {kicker:'CASO RECONSTRUÍDO',titulo:'O silêncio também fazia parte da história',texto:'A primeira reconstrução está concluída: agora existe um quadro coerente das relações, das funções e dos caminhos possíveis dentro do hotel. Ainda faltam provas materiais e depoimentos confrontados para sustentar uma acusação. O próximo passo é voltar aos envolvidos, testar as versões com as evidências e só então decidir quem deve responder pelo ocorrido.'}
  ]};
 }
