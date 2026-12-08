@@ -10,6 +10,8 @@ function normalizarLista(valor) {
 }
 
 export function reiniciar() {
+  // O roteiro registra novamente as perguntas a cada nova partida.
+  perguntas.clear();
   perguntasRespondidas.clear();
 }
 
