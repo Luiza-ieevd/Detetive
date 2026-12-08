@@ -1602,3 +1602,107 @@ button:focus-visible {
   .interrogation-summary { min-height: 46px; padding: 12px; font-size: .62rem; }
   .interrogation-details { padding: 10px; }
 }
+
+
+/* Caderno compacto: melhor distribuição do espaço sem alterar a mecânica. */
+.notebook-overlay {
+  padding: 16px;
+}
+.notebook-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(205px, .62fr);
+  grid-template-areas:
+    "heading heading"
+    "intro intro"
+    "tabs tabs"
+    "content combine";
+  align-content: start;
+  column-gap: 22px;
+  row-gap: 10px;
+  width: min(94vw, 820px);
+  max-height: min(84vh, 760px);
+  padding: clamp(17px, 2.4vw, 26px);
+  overflow: auto;
+}
+.notebook-heading { grid-area: heading; gap: 12px; }
+.notebook-heading h2 {
+  margin-top: 3px;
+  font-size: clamp(1.75rem, 3.5vw, 2.45rem);
+}
+.notebook-heading .eyebrow { margin-bottom: 5px; }
+.notebook-intro {
+  grid-area: intro;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.notebook-tabs {
+  grid-area: tabs;
+  gap: 5px;
+  margin: 4px 0 0;
+}
+.notebook-tab { padding: 8px 13px; }
+.notebook-content {
+  grid-area: content;
+  min-height: 190px;
+  max-height: min(46vh, 410px);
+  align-content: start;
+  gap: 8px;
+  padding-right: 4px;
+}
+.notebook-entry { padding: 10px 12px; }
+.notebook-entry h3 { margin: 3px 0; font-size: 1.2rem; }
+.notebook-entry p { margin: 4px 0; line-height: 1.4; font-size: .88rem; }
+.notebook-combine {
+  grid-area: combine;
+  align-self: start;
+  margin: 0;
+  padding: 4px 0 0 17px;
+  border-top: 0;
+  border-left: 1px solid rgba(177,138,82,.28);
+}
+.notebook-combine > p:first-child {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.notebook-selects { grid-template-columns: 1fr; gap: 8px; }
+.notebook-selects select { padding: 9px 10px; font-size: .78rem; }
+.notebook-analyze { margin-top: 8px; padding: 9px 14px; }
+.notebook-feedback { margin: 8px 0 0; font-size: .95rem; line-height: 1.35; }
+.notebook-close { line-height: 1; }
+
+@media (max-width: 700px) {
+  .notebook-overlay { padding: 9px; }
+  .notebook-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "heading"
+      "intro"
+      "tabs"
+      "content"
+      "combine";
+    row-gap: 8px;
+    width: 100%;
+    max-height: 92vh;
+    padding: 15px;
+  }
+  .notebook-heading h2 { font-size: 1.8rem; }
+  .notebook-intro { font-size: .92rem; }
+  .notebook-tabs { margin-top: 3px; }
+  .notebook-tab { flex: 1; padding: 8px 6px; font-size: .58rem; }
+  .notebook-content {
+    min-height: 130px;
+    max-height: 31vh;
+    gap: 7px;
+  }
+  .notebook-combine {
+    margin-top: 2px;
+    padding: 11px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(177,138,82,.25);
+  }
+  .notebook-selects { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .notebook-selects { grid-template-columns: 1fr; }
+}
