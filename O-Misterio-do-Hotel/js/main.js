@@ -1148,7 +1148,10 @@ function analisarPistasSelecionadas() {
   }
   const resultado = investigacao.combinar(a, b);
   elementos.retornoAnalise.textContent = resultado.mensagem;
-  if (resultado.novaDedução) renderizarCaderno();
+  if (resultado.novaDedução) {
+    atualizarObjetivo();
+    renderizarCaderno();
+  }
 }
 
 function abrirPainelDialogo() {
