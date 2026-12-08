@@ -1428,23 +1428,20 @@ button:focus-visible {
 }
 
 
-/* As sprites adicionadas recentemente têm mais área transparente no arquivo.
-   Compensamos isso aumentando apenas esses personagens, sem alterar os antigos. */
-.character-sprite.is-new-sprite {
-  height: 112%;
-  max-height: 112%;
-  max-width: min(44%, 520px);
-  right: clamp(8px, 3vw, 50px);
-  bottom: 0;
-  object-position: center bottom;
+/* Padroniza a escala de todos os retratos para evitar diferenças exageradas. */
+.character-sprite {
+  height: 88%;
+  max-height: 88%;
+  max-width: min(38%, 420px);
+  width: auto;
+  object-fit: contain;
+  object-position: bottom center;
 }
-@media (max-width: 700px) {
-  .character-sprite.is-new-sprite {
-    height: 66%;
-    max-height: 66%;
-    max-width: 58%;
-    right: 1%;
-  }
+.character-sprite.is-new-sprite {
+  height: 88%;
+  max-height: 88%;
+  max-width: min(38%, 420px);
+}
 }
 
 /* Ajuste global de proporção das sprites e das cenas cinematográficas. */
