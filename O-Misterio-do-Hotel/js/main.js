@@ -216,17 +216,20 @@ function configurarRoteiroFinal() {
       {
         kicker: 'HOTEL BELLADONNA · A VERDADE',
         titulo: 'O peso das provas',
-        texto: 'O investigador reúne o bilhete de Camilo, o livro de despesas e o registro da chave-mestra. Pela primeira vez, os documentos contam a mesma história: os desaparecimentos eram parte de um esquema escondido na rotina administrativa do hotel. Camilo descobriu a fraude e tentou impedir que continuasse.'
+        texto: 'O investigador reúne o bilhete de Camilo, o livro de despesas e o registro da chave-mestra. Pela primeira vez, os documentos contam a mesma história: os desaparecimentos eram parte de um esquema escondido na rotina administrativa do hotel. Camilo descobriu a fraude e tentou impedir que continuasse.',
+        imagem: 'assets/cenarios/cena-descoberta/cena3.PNG'
       },
       {
         kicker: 'O ÚLTIMO CONFRONTO',
         titulo: 'A versão de Matteo desmorona',
-        texto: 'Diante das contradições, Matteo já não consegue sustentar sua versão. A chave sem devolução, a pasta vista por Thomas e os registros adulterados reconstituem sua movimentação naquela noite. O investigador comunica a polícia local, e Matteo é levado para responder pelo que fez. A verdade sobre Camilo finalmente vem à tona.'
+        texto: 'Diante das contradições, Matteo já não consegue sustentar sua versão. A chave sem devolução, a pasta vista por Thomas e os registros adulterados reconstituem sua movimentação naquela noite. O investigador comunica a polícia local, e Matteo é levado para responder pelo que fez. A verdade sobre Camilo finalmente vem à tona.',
+        imagem: 'assets/cenarios/cena-descoberta/cena2.PNG'
       },
       {
         kicker: 'AMANHECER · CASO ENCERRADO',
         titulo: 'O silêncio depois da tempestade',
-        texto: 'Quando o dia amanhece, o Hotel Belladonna parece outro lugar. O caso de Camilo está encerrado, e as provas seguem para as autoridades. Mas, ao guardar o caderno, o investigador observa no mapa os outros pontos da região marcados no relatório inicial. Este mistério terminou. A investigação maior, não.'
+        texto: 'Quando o dia amanhece, o Hotel Belladonna parece outro lugar. O caso de Camilo está encerrado, e as provas seguem para as autoridades. Mas, ao guardar o caderno, o investigador observa no mapa os outros pontos da região marcados no relatório inicial. Este mistério terminou. A investigação maior, não.',
+        imagem: 'assets/cenarios/exterior/jardim.png'
       }
     ]
   });
@@ -1229,6 +1232,10 @@ function exibirSlideDesfecho() {
     elementos.creditosMenu.focus();
     return;
   }
+  const cartaoFinal = elementos.encerramento.querySelector('.ending-card');
+  cartaoFinal.classList.remove('ending-card-entering');
+  void cartaoFinal.offsetWidth;
+  cartaoFinal.classList.add('ending-card-entering');
   elementos.encerramentoKicker.textContent = slide.kicker || 'HOTEL BELLADONNA';
   elementos.encerramentoTitulo.textContent = slide.titulo;
   elementos.encerramentoTexto.textContent = slide.texto;
@@ -1424,7 +1431,7 @@ const configuracaoSprites = {
   // No roteiro a personagem se chama Danni; a pasta enviada está nomeada "dinna".
   danni: { pasta: 'dinna', arquivo: 'dinna', extensao: 'PNG' },
   dinna: { pasta: 'dinna', arquivo: 'dinna', extensao: 'PNG' },
-  donna: { pasta: 'donna', arquivo: 'dona', extensao: 'PNG' },
+  donna: { pasta: 'donna', arquivo: 'donna', extensao: 'PNG' },
   jassir: { pasta: 'jassir', arquivo: 'jassir', extensao: 'PNG' },
   matteo: { pasta: 'matteo', arquivo: 'matteo', extensao: 'PNG' },
   snevak: { pasta: 'snevak', arquivo: 'snevak', extensao: 'PNG' },
