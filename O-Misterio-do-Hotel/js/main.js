@@ -85,8 +85,7 @@ const cenarios = {
   },
   'corredor-servico': {
     nome: 'Corredor de serviço',
-    imagem: null,
-    fundo: 'linear-gradient(135deg, rgba(20,18,20,.25), rgba(10,10,12,.82)), linear-gradient(110deg, #4a4037, #292327 55%, #111216)',
+    imagem: 'assets/cenarios/terreo/corredor-funcionarios.png',
     descricao: 'Longe dos olhos dos hóspedes, o corredor de serviço liga os espaços reservados à equipe. Há caixas encostadas na parede e passos apressados vindo de algum cômodo próximo.',
     acessos: ['recepcao', 'cozinha', 'sala-funcionarios'],
     andar: 'terreo'
@@ -693,56 +692,83 @@ function desenharAcoesDaCena(idCena) {
 
   conversas.forEach(conversa => {
     const chave = `${idCena}:${conversa.id}`;
-    if (!conversasConcluidas.has(chave)) {
-      const botao = document.createElement('button');
-      botao.type = 'button';
-      botao.className = 'action-button';
-      botao.textContent = conversa.rotulo;
-      botao.addEventListener('click', () => iniciarDialogo(idCena, conversa.id));
-      elementos.acoes.appendChild(botao);
+    const nomePessoa = conversa.rotulo.replace(/^(Conversar|Falar) com /i, '');
+
+    // Antes do crime, existe apenas a conversa de apresentação.
+    if (!crimeRevelado) {
+      if (!conversasConcluidas.has(chave)) {
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'action-button';
+        botao.textContent = conversa.rotulo;
+        botao.addEventListener('click', () => iniciarDialogo(idCena, conversa.id));
+        elementos.acoes.appendChild(botao);
+      }
       return;
     }
 
-    const perguntas = interrogatorio.listarPerguntas(conversa.id, {
-      pistas: investigacao.listar().map(item => item.id),
-      deducoes: investigacao.listarDeducoes().map(item => item.id)
-    });
-    if (perguntas.length) {
-    const grupo = document.createElement('div');
-    grupo.className = 'interrogation-group';
-    const titulo = document.createElement('p');
-    titulo.className = 'action-note';
-    titulo.textContent = `PERGUNTAS — ${conversa.rotulo.replace(/^Conversar com /i, '')}`;
-    grupo.appendChild(titulo);
-
-    perguntas.forEach(pergunta => {
-      const botao = document.createElement('button');
-      botao.type = 'button';
-      botao.className = 'action-button interrogation-question';
-      botao.textContent = pergunta.texto;
-      botao.disabled = !pergunta.desbloqueada || pergunta.respondida;
-      if (!pergunta.desbloqueada) {
-        botao.title = 'Ainda faltam informações no caderno para fazer esta pergunta.';
-      } else if (pergunta.respondida) {
-        botao.title = 'Esta pergunta já foi feita.';
-      }
-      botao.addEventListener('click', () => executarPerguntaInterrogatorio(pergunta.id, conversa.id));
-      grupo.appendChild(botao);
-    });
-    elementos.acoes.appendChild(grupo);
+    // Depois do crime, as perguntas ficam recolhidas por personagem.
+    if (!conversasConcluidas.has(chave)) {
+      const botaoInicial = document.createElement('button');
+      botaoInicial.type = 'button';
+      botaoInicial.className = 'action-button';
+      botaoInicial.textContent = conversa.rotulo;
+      botaoInicial.addEventListener('click', () => iniciarDialogo(idCena, conversa.id));
+      elementos.acoes.appendChild(botaoInicial);
+      return;
     }
 
-    const confrontosDisponiveis = confronto.listarConfrontos(conversa.id, {
+    const contexto = {
       pistas: investigacao.listar().map(item => item.id),
       deducoes: investigacao.listarDeducoes().map(item => item.id)
-    });
+    };
+    const perguntas = interrogatorio.listarPerguntas(conversa.id, contexto);
+    const disponiveis = perguntas.filter(pergunta => pergunta.desbloqueada && !pergunta.respondida);
+    const respondidas = perguntas.filter(pergunta => pergunta.respondida);
+
+    if (perguntas.length) {
+      const grupo = document.createElement('details');
+      grupo.className = 'interrogation-accordion';
+      const resumo = document.createElement('summary');
+      resumo.className = 'interrogation-summary';
+      resumo.textContent = `Interrogar ${nomePessoa} · ${disponiveis.length} pergunta(s) disponível(is)`;
+      grupo.appendChild(resumo);
+
+      const conteudo = document.createElement('div');
+      conteudo.className = 'interrogation-details';
+      if (disponiveis.length === 0 && respondidas.length === 0) {
+        const aviso = document.createElement('p');
+        aviso.className = 'action-note';
+        aviso.textContent = 'Ainda não há perguntas disponíveis. Encontre novas pistas e consulte as deduções no caderno.';
+        conteudo.appendChild(aviso);
+      }
+      perguntas.filter(pergunta => pergunta.desbloqueada).forEach(pergunta => {
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'action-button interrogation-question';
+        botao.textContent = pergunta.respondida ? '✓ ' + pergunta.texto : pergunta.texto;
+        botao.disabled = pergunta.respondida;
+        botao.addEventListener('click', () => executarPerguntaInterrogatorio(pergunta.id, conversa.id));
+        conteudo.appendChild(botao);
+      });
+      if (respondidas.length === perguntas.length) {
+        const concluido = document.createElement('p');
+        concluido.className = 'interrogation-complete';
+        concluido.textContent = 'Depoimento concluído. Todas as perguntas disponíveis já foram feitas.';
+        conteudo.appendChild(concluido);
+      }
+      grupo.appendChild(conteudo);
+      elementos.acoes.appendChild(grupo);
+    }
+
+    const confrontosDisponiveis = confronto.listarConfrontos(conversa.id, contexto);
     if (confrontosDisponiveis.length) {
-      const grupoConfronto = document.createElement('div');
-      grupoConfronto.className = 'interrogation-group confrontation-group';
-      const tituloConfronto = document.createElement('p');
-      tituloConfronto.className = 'action-note';
-      tituloConfronto.textContent = `APRESENTAR EVIDÊNCIA — ${conversa.rotulo.replace(/^Conversar com /i, '')}`;
-      grupoConfronto.appendChild(tituloConfronto);
+      const grupoConfronto = document.createElement('details');
+      grupoConfronto.className = 'interrogation-accordion confrontation-accordion';
+      const resumoConfronto = document.createElement('summary');
+      resumoConfronto.className = 'interrogation-summary';
+      resumoConfronto.textContent = 'Apresentar evidência a ' + nomePessoa;
+      grupoConfronto.appendChild(resumoConfronto);
 
       confrontosDisponiveis.forEach(item => {
         const linha = document.createElement('div');
@@ -755,23 +781,15 @@ function desenharAcoesDaCena(idCena) {
         const seletor = document.createElement('select');
         seletor.className = 'action-button confrontation-select';
         seletor.setAttribute('aria-label', 'Escolher evidência para apresentar');
-        const opcaoInicial = document.createElement('option');
-        opcaoInicial.value = '';
-        opcaoInicial.textContent = 'Escolha uma evidência...';
-        seletor.appendChild(opcaoInicial);
-        investigacao.listar().forEach(pista => {
-          const opcao = document.createElement('option');
-          opcao.value = pista.id;
-          opcao.textContent = pista.titulo || pista.id;
-          seletor.appendChild(opcao);
-        });
+        seletor.add(new Option('Escolha uma evidência...', ''));
+        investigacao.listar().forEach(pista => seletor.add(new Option(pista.titulo || pista.id, pista.id)));
         seletor.disabled = !item.desbloqueado || item.resolvido || investigacao.listar().length === 0;
         linha.appendChild(seletor);
 
         const botaoConfrontar = document.createElement('button');
         botaoConfrontar.type = 'button';
         botaoConfrontar.className = 'action-button interrogation-question';
-        botaoConfrontar.textContent = item.resolvido ? 'Confronto concluído' : 'Apresentar';
+        botaoConfrontar.textContent = item.resolvido ? '✓ Confronto concluído' : 'Apresentar';
         botaoConfrontar.disabled = seletor.disabled;
         botaoConfrontar.addEventListener('click', () => {
           if (!seletor.value) {
@@ -783,7 +801,6 @@ function desenharAcoesDaCena(idCena) {
         linha.appendChild(botaoConfrontar);
         grupoConfronto.appendChild(linha);
       });
-
       elementos.acoes.appendChild(grupoConfronto);
     }
   });
