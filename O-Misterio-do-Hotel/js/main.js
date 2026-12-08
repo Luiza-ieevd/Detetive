@@ -57,7 +57,10 @@ const elementos = {
   encerramentoTitulo: document.querySelector('#ending-title'),
   encerramentoTexto: document.querySelector('#ending-text'),
   encerramentoProgresso: document.querySelector('#ending-progress'),
-  encerramentoContinuar: document.querySelector('#ending-next')
+  encerramentoContinuar: document.querySelector('#ending-next'),
+  creditos: document.querySelector('#credits-screen'),
+  creditosMenu: document.querySelector('#credits-menu'),
+  creditosReiniciar: document.querySelector('#credits-restart')
 };
 
 const cenarios = {
@@ -93,7 +96,7 @@ const cenarios = {
   cozinha: {
     nome: 'Cozinha',
     imagem: null,
-    fundo: 'linear-gradient(135deg, rgba(35,24,16,.25), rgba(10,10,12,.82)), linear-gradient(110deg, #684a32, #30231e 55%, #111216)',
+    fundo: 'radial-gradient(ellipse at 72% 18%, rgba(238,169,91,.28), transparent 24%), linear-gradient(180deg, transparent 0 58%, rgba(12,10,10,.78) 59% 100%), repeating-linear-gradient(0deg, rgba(220,190,150,.08) 0 1px, transparent 1px 54px), repeating-linear-gradient(90deg, rgba(220,190,150,.06) 0 1px, transparent 1px 72px), linear-gradient(115deg, #79563a 0%, #493326 42%, #292020 72%, #111216 100%)',
     descricao: 'A cozinha está quente e movimentada. Snevak supervisiona o preparo dos últimos pedidos e não parece gostar de visitas no meio do expediente.',
     acessos: ['corredor-servico'],
     andar: 'terreo'
@@ -210,11 +213,21 @@ function configurarRoteiroFinal() {
       { kicker: 'ACUSAÇÃO INCONSISTENTE', titulo: 'Ainda há uma contradição', texto: 'A pessoa escolhida não reúne motivo, acesso e ligação com os documentos. O investigador decide não insistir sem rever os registros.' }
     ],
     slidesVitoria: [
-      { kicker: 'HOTEL BELLADONNA · CONFRONTO FINAL', titulo: 'A inicial no bilhete', texto: 'O investigador coloca sobre a mesa o bilhete de Camilo, o livro de despesas e o registro da chave-mestra. A inicial “M.” deixa de ser uma suspeita vaga quando os documentos administrativos apontam para Matteo.' },
-      { kicker: 'A VERDADE VEM À TONA', titulo: 'O esquema por trás dos desaparecimentos', texto: 'Matteo vinha desviando objetos de hóspedes e escondendo as perdas em lançamentos falsos de manutenção. Como responsável pela equipe, conseguia alterar escalas e justificar acessos. Camilo percebeu as irregularidades ao encontrar divergências nos registros e marcou um encontro para exigir o livro original.' },
-      { kicker: 'A NOITE DO CRIME', titulo: 'O último encontro', texto: 'Temendo ser denunciado, Matteo foi ao quarto de Camilo usando a chave-mestra. A conversa terminou em confronto e Camilo morreu. Matteo tentou recuperar o documento e deixar o andar pela passagem de serviço, mas a chave sem devolução, a pasta vista por Thomas e o barro da passagem lateral reconstruíram sua rota.' },
-      { kicker: 'CASO ENCERRADO', titulo: 'As peças finalmente se encaixam', texto: 'Diante das provas, Matteo não consegue sustentar sua versão. O investigador comunica a prisão e entrega os registros à polícia local. O caso do Hotel Belladonna é encerrado — mas a sequência de ocorrências na região ainda guarda perguntas que não foram respondidas.' },
-      { kicker: 'FIM DO PRIMEIRO CASO', titulo: 'O Mistério do Hotel', texto: 'Você reuniu os depoimentos, cruzou as relações e sustentou a acusação com evidências. Nem toda conexão era uma prova, mas, juntas, as peças revelaram o motivo, a oportunidade e a tentativa de encobrir o crime. FIM.' }
+      {
+        kicker: 'HOTEL BELLADONNA · A VERDADE',
+        titulo: 'O peso das provas',
+        texto: 'O investigador reúne o bilhete de Camilo, o livro de despesas e o registro da chave-mestra. Pela primeira vez, os documentos contam a mesma história: os desaparecimentos eram parte de um esquema escondido na rotina administrativa do hotel. Camilo descobriu a fraude e tentou impedir que continuasse.'
+      },
+      {
+        kicker: 'O ÚLTIMO CONFRONTO',
+        titulo: 'A versão de Matteo desmorona',
+        texto: 'Diante das contradições, Matteo já não consegue sustentar sua versão. A chave sem devolução, a pasta vista por Thomas e os registros adulterados reconstituem sua movimentação naquela noite. O investigador comunica a polícia local, e Matteo é levado para responder pelo que fez. A verdade sobre Camilo finalmente vem à tona.'
+      },
+      {
+        kicker: 'AMANHECER · CASO ENCERRADO',
+        titulo: 'O silêncio depois da tempestade',
+        texto: 'Quando o dia amanhece, o Hotel Belladonna parece outro lugar. O caso de Camilo está encerrado, e as provas seguem para as autoridades. Mas, ao guardar o caderno, o investigador observa no mapa os outros pontos da região marcados no relatório inicial. Este mistério terminou. A investigação maior, não.'
+      }
     ]
   });
   retornoAposAcusacaoErrada = () => carregarCena('recepcao');
@@ -368,6 +381,17 @@ function renderizarResumoProgressoCaderno() {
     lista.appendChild(item);
   });
   secao.appendChild(lista);
+  if (investigacaoProntaParaAcusacao()) {
+    const finalizar = document.createElement('button');
+    finalizar.type = 'button';
+    finalizar.className = 'notebook-analyze notebook-finalize-button';
+    finalizar.textContent = 'APRESENTAR ACUSAÇÃO E FINALIZAR O JOGO';
+    finalizar.addEventListener('click', () => {
+      fecharCaderno();
+      abrirSelecaoCulpado();
+    });
+    secao.appendChild(finalizar);
+  }
   elementos.conteudoCaderno.appendChild(secao);
 }
 
@@ -1196,7 +1220,15 @@ function exibirSlidesDesfecho(slides) {
 
 function exibirSlideDesfecho() {
   const slide = slidesDesfechoAtuais[indiceSlideDesfecho];
-  if (!slide) { elementos.encerramento.classList.add('is-hidden'); elementos.jogo.classList.add('is-hidden'); elementos.menu.classList.remove('is-hidden', 'is-leaving'); return; }
+  if (!slide) {
+    elementos.encerramento.classList.add('is-hidden');
+    elementos.jogo.classList.add('is-hidden');
+    elementos.creditos.classList.remove('is-hidden');
+    void elementos.creditos.offsetWidth;
+    elementos.creditos.classList.add('credits-entering');
+    elementos.creditosMenu.focus();
+    return;
+  }
   elementos.encerramentoKicker.textContent = slide.kicker || 'HOTEL BELLADONNA';
   elementos.encerramentoTitulo.textContent = slide.titulo;
   elementos.encerramentoTexto.textContent = slide.texto;
@@ -1569,6 +1601,16 @@ elementos.confirmarAcusacao.addEventListener('click', confirmarAcusacaoFinal);
 elementos.tentarNovamente.addEventListener('click', voltarAoCheckpointDeAcusacao);
 elementos.fecharAcusacao.addEventListener('click', () => elementos.acusacao.classList.add('is-hidden'));
 elementos.encerramentoContinuar.addEventListener('click', avancarSlideDesfecho);
+elementos.creditosMenu.addEventListener('click', () => {
+  elementos.creditos.classList.add('is-hidden');
+  elementos.creditos.classList.remove('credits-entering');
+  elementos.menu.classList.remove('is-hidden', 'is-leaving');
+});
+elementos.creditosReiniciar.addEventListener('click', () => {
+  elementos.creditos.classList.add('is-hidden');
+  elementos.creditos.classList.remove('credits-entering');
+  iniciarCinematicIntroducao();
+});
 
 document.addEventListener('keydown', evento => {
   if (evento.key === 'Enter') {
