@@ -756,26 +756,7 @@ function renderizarQuadroDeEnvolvidos() {
       return;
     }
     renderizarQuadroDeEnvolvidos();
-    const bloco = document.createElement('section');
-    bloco.className = 'notebook-reconstruction';
-    const titulo = document.createElement('h3');
-    titulo.textContent = 'RECONSTRUÇÃO DO CASO · PRIMEIRA ETAPA CONCLUÍDA';
-    bloco.appendChild(titulo);
-    resultado.slides.forEach(slide => {
-      const artigo = document.createElement('article');
-      artigo.className = 'notebook-entry';
-      const rotulo = document.createElement('span');
-      rotulo.className = 'notebook-category';
-      rotulo.textContent = slide.kicker;
-      const subtitulo = document.createElement('h3');
-      subtitulo.textContent = slide.titulo;
-      const texto = document.createElement('p');
-      texto.textContent = slide.texto;
-      artigo.append(rotulo, subtitulo, texto);
-      bloco.appendChild(artigo);
-    });
-    elementos.conteudoCaderno.appendChild(bloco);
-    bloco.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    elementos.conteudoCaderno.querySelector('.notebook-reconstruction')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   elementos.conteudoCaderno.appendChild(fechar);
 
@@ -784,6 +765,29 @@ function renderizarQuadroDeEnvolvidos() {
     aviso.className = 'notebook-board-status is-success';
     aviso.textContent = 'A reconstrução foi registrada. Continue interrogando os envolvidos e confrontando os depoimentos com as pistas antes de tirar uma conclusão.';
     elementos.conteudoCaderno.appendChild(aviso);
+
+    const resumo = quadro.reconstruirCaso();
+    if (resumo.sucesso) {
+      const bloco = document.createElement('section');
+      bloco.className = 'notebook-reconstruction';
+      const titulo = document.createElement('h3');
+      titulo.textContent = 'RECONSTRUÇÃO DO CASO · PRIMEIRA ETAPA CONCLUÍDA';
+      bloco.appendChild(titulo);
+      resumo.slides.forEach(slide => {
+        const artigo = document.createElement('article');
+        artigo.className = 'notebook-entry';
+        const rotulo = document.createElement('span');
+        rotulo.className = 'notebook-category';
+        rotulo.textContent = slide.kicker;
+        const subtitulo = document.createElement('h3');
+        subtitulo.textContent = slide.titulo;
+        const texto = document.createElement('p');
+        texto.textContent = slide.texto;
+        artigo.append(rotulo, subtitulo, texto);
+        bloco.appendChild(artigo);
+      });
+      elementos.conteudoCaderno.appendChild(bloco);
+    }
   }
 }
 function analisarPistasSelecionadas() {
