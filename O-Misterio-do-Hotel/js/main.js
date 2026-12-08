@@ -135,8 +135,7 @@ const cenarios = {
   },
   'quarto-camilo': {
     nome: 'Quarto de Camilo',
-    imagem: null,
-    fundo: 'linear-gradient(135deg, rgba(20,16,20,.4), rgba(8,8,10,.9)), linear-gradient(110deg, #44343a, #211b20 55%, #101115)',
+    imagem: 'assets/cenarios/cena-descoberta/0CB12DA7-24BA-4C49-BAB1-0E22B789639E.jpg',
     descricao: 'O investigador desperta com a movimentação incomum no corredor. No quarto de Camilo, a noite terminou de uma maneira terrível: o músico foi encontrado morto. A partir deste momento, cada pessoa no hotel pode ter algo importante a contar — ou algo a esconder.',
     acessos: ['corredor-superior'],
     andar: 'crime'
@@ -178,7 +177,7 @@ const quadrosCrime = [
   {
     titulo: 'Uma noite interrompida',
     kicker: 'HOTEL BELLADONNA — MADRUGADA',
-    fundo: 'linear-gradient(0deg, rgba(8,8,10,.88), rgba(8,8,10,.2)), linear-gradient(135deg, #44343a, #211b20 55%, #101115)'
+    imagem: 'assets/cenarios/cena-descoberta/0CB12DA7-24BA-4C49-BAB1-0E22B789639E.jpg'
   },
   {
     titulo: 'Margaret',
@@ -927,7 +926,7 @@ const configuracaoSprites = {
   // No roteiro a personagem se chama Danni; a pasta enviada está nomeada "dinna".
   danni: { pasta: 'dinna', arquivo: 'dinna', extensao: 'PNG' },
   dinna: { pasta: 'dinna', arquivo: 'dinna', extensao: 'PNG' },
-  donna: { pasta: 'donna', arquivo: 'donna', extensao: 'PNG' },
+  donna: { pasta: 'donna', arquivo: 'dona', extensao: 'PNG' },
   jassir: { pasta: 'jassir', arquivo: 'jassir', extensao: 'PNG' },
   matteo: { pasta: 'matteo', arquivo: 'matteo', extensao: 'PNG' },
   snevak: { pasta: 'snevak', arquivo: 'snevak', extensao: 'PNG' },
