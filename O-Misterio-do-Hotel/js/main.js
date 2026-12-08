@@ -63,7 +63,7 @@ const elementos = {
 const cenarios = {
   recepcao: {
     nome: 'Recepção',
-    imagem: null,
+    imagem: 'assets/cenarios/terreo/recepcao.png',
     fundo: 'linear-gradient(135deg, rgba(30,25,25,.35), rgba(12,12,15,.82)), linear-gradient(115deg, #4b3b32, #211c20 58%, #111216)',
     descricao: 'O investigador acaba de chegar ao Hotel Belladonna. A chuva bate contra as janelas altas e o saguão parece mais silencioso do que deveria para uma noite com tantos hóspedes. A recepcionista está atrás do balcão, organizando alguns registros.',
     acessos: ['salao', 'jardim', 'corredor-servico'],
@@ -333,7 +333,11 @@ function dormir() {
   elementos.continuar.disabled = false;
   elementos.fecharDialogo.disabled = true;
   atualizarObjetivo();
-  // A próxima fala leva diretamente à sequência cinematográfica.
+  // Dá um breve intervalo para a narração e inicia a descoberta automaticamente.
+  window.clearTimeout(temporizadorCinematic);
+  temporizadorCinematic = window.setTimeout(() => {
+    if (noiteEncerrada && cenaAtual === 'quarto-investigacao') iniciarCinematicCrime();
+  }, 1800);
 }
 
 function voltarAoMenu() {
