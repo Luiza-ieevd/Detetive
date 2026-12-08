@@ -1499,3 +1499,11 @@ button:focus-visible {
 .notebook-close-case:disabled,.notebook-pair-controls button:disabled{cursor:not-allowed;opacity:.42}
 .notebook-combine.is-hidden{display:none}
 @media(max-width:560px){.notebook-pair-controls{grid-template-columns:1fr}.notebook-pair-controls button{grid-column:auto}}
+
+
+/* Correção de cenários e escala-base dos sprites */
+.scene { background-position: center center; background-size: cover; background-repeat: no-repeat; }
+.scene::before { opacity: .12 !important; }
+.character-sprite, .character-sprite.is-new-sprite { height: 92%; max-height: 92%; width: auto; max-width: 42%; object-fit: contain; object-position: center bottom; }
+.cinematic-image { background-position: center center; background-size: contain; background-repeat: no-repeat; background-color: #101116; }
+@media (max-width:700px) { .character-sprite, .character-sprite.is-new-sprite { height: 52%; max-height: 52%; max-width: 48%; } }
