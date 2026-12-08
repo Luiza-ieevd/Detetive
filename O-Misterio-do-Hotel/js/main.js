@@ -717,6 +717,11 @@ function desenharNavegacao(acessos) {
 
 function desenharAcoesDaCena(idCena) {
   elementos.acoes.replaceChildren();
+
+  // A tela de investigação também pode ser reconstruída depois de abrir o caderno
+  // ou voltar de uma conversa. A pista inicial confirma o estado do caso caso
+  // a variável visual da cinematic tenha sido reinicializada.
+  const casoEmInvestigacao = crimeRevelado || investigacao.temPista('camilo-encontrado');
   const conversas = obterDialogosDaCena(dialogos, idCena);
 
   conversas.forEach(conversa => {
@@ -724,7 +729,7 @@ function desenharAcoesDaCena(idCena) {
     const nomePessoa = conversa.rotulo.replace(/^(Conversar|Falar) com /i, '');
 
     // Antes do crime, existe apenas a conversa de apresentação.
-    if (!crimeRevelado) {
+    if (!casoEmInvestigacao) {
       if (!conversasConcluidas.has(chave)) {
         const botao = document.createElement('button');
         botao.type = 'button';
@@ -862,7 +867,7 @@ function desenharAcoesDaCena(idCena) {
     elementos.acoes.appendChild(nota);
   }
 
-  if (crimeRevelado) {
+  if (casoEmInvestigacao) {
     evidenciasDoCaso.filter(item => item.cena === idCena && !investigacao.temPista(item.id)).forEach(item => {
       const botao = document.createElement('button');
       botao.type = 'button';
