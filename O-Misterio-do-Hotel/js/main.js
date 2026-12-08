@@ -300,6 +300,78 @@ function investigacaoProntaParaAcusacao() {
     deducoesObrigatorias.every(id => deducoes.has(id));
 }
 
+function renderizarResumoProgressoCaderno() {
+  const pistas = new Set(investigacao.listar().map(item => item.id));
+  const envolvidos = quadro.listarEnvolvidos();
+  const progresso = quadro.progresso();
+  const secao = document.createElement('section');
+  secao.className = 'notebook-reconstruction notebook-progress-summary';
+
+  const titulo = document.createElement('h3');
+  titulo.textContent = 'ROTEIRO DE INVESTIGAÇÃO';
+  secao.appendChild(titulo);
+
+  const introducao = document.createElement('p');
+  introducao.textContent = 'Acompanhe o que já foi descoberto e veja exatamente o que falta para liberar a acusação final.';
+  secao.appendChild(introducao);
+
+  const etapas = [
+    {
+      titulo: 'Examinar o quarto de Camilo',
+      feito: pistas.has('camilo-encontrado'),
+      detalhe: 'Faça o exame inicial no quarto de Camilo.'
+    },
+    ...evidenciasDoCaso.map(item => ({
+      titulo: item.titulo,
+      feito: pistas.has(item.id),
+      detalhe: 'Local: ' + item.origem + '.'
+    })),
+    {
+      titulo: 'Conhecer os 10 envolvidos',
+      feito: envolvidos.length === 10,
+      detalhe: envolvidos.length + ' de 10 personagens registrados no quadro.'
+    },
+    {
+      titulo: 'Confirmar as cinco conexões',
+      feito: progresso.concluidas === progresso.total,
+      detalhe: progresso.concluidas + ' de ' + progresso.total + ' conexões confirmadas.'
+    },
+    {
+      titulo: 'Reconstruir a história no caderno',
+      feito: progresso.reconstruido,
+      detalhe: progresso.reconstruido ? 'A reconstrução foi concluída.' : 'Na aba Envolvidos, clique em “Reconstruir a história do caso” depois de confirmar as cinco conexões.'
+    },
+    {
+      titulo: 'Confrontar Matteo com o livro de despesas',
+      feito: pistas.has('contradicao-matteo'),
+      detalhe: 'Depois de obter a dedução financeira, volte à sala dos funcionários e apresente “Lançamentos adulterados” a Matteo.'
+    },
+    {
+      titulo: 'Liberar a acusação final',
+      feito: investigacaoProntaParaAcusacao(),
+      detalhe: investigacaoProntaParaAcusacao() ? 'Volte à recepção para apresentar sua acusação.' : 'Conclua todas as etapas anteriores para liberar a acusação na recepção.'
+    }
+  ];
+
+  const lista = document.createElement('div');
+  lista.className = 'notebook-connection-list';
+  etapas.forEach(etapa => {
+    const item = document.createElement('article');
+    item.className = 'notebook-entry';
+    const estado = document.createElement('span');
+    estado.className = 'notebook-category';
+    estado.textContent = etapa.feito ? 'CONCLUÍDO' : 'PENDENTE';
+    const nome = document.createElement('h3');
+    nome.textContent = etapa.titulo;
+    const detalhe = document.createElement('p');
+    detalhe.textContent = etapa.detalhe;
+    item.append(estado, nome, detalhe);
+    lista.appendChild(item);
+  });
+  secao.appendChild(lista);
+  elementos.conteudoCaderno.appendChild(secao);
+}
+
 const locaisTerreo = [
   'recepcao',
   'salao',
@@ -787,6 +859,7 @@ function renderizarCaderno() {
     renderizarQuadroDeEnvolvidos();
     document.querySelectorAll('[data-notebook-tab]').forEach(botao => botao.classList.toggle('is-active', botao.dataset.notebookTab === abaCadernoAtual));
     document.querySelector('.notebook-combine')?.classList.add('is-hidden');
+    renderizarResumoProgressoCaderno();
     return;
   }
   document.querySelector('.notebook-combine')?.classList.remove('is-hidden');
@@ -830,6 +903,7 @@ function renderizarCaderno() {
     if (pistas.some(p => p.id === valor)) select.value = valor;
   });
   elementos.analisarPistas.disabled = pistas.length < 2;
+  renderizarResumoProgressoCaderno();
 }
 
 function renderizarQuadroDeEnvolvidos() {
