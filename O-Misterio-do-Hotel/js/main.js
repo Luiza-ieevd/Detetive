@@ -1025,13 +1025,18 @@ function fecharCaderno() {
 }
 
 function renderizarCaderno() {
+  const combinadorDePistas = document.querySelector('.notebook-combine');
+  if (combinadorDePistas) {
+    // O cruzamento de pessoas existe somente na aba Envolvidos.
+    // A aba Deduções é um painel de leitura: suas conclusões são liberadas
+    // automaticamente quando as pistas necessárias são registradas.
+    combinadorDePistas.classList.toggle('is-hidden', abaCadernoAtual !== 'clues');
+  }
   if (abaCadernoAtual === 'connections') {
     renderizarQuadroDeEnvolvidos();
     document.querySelectorAll('[data-notebook-tab]').forEach(botao => botao.classList.toggle('is-active', botao.dataset.notebookTab === abaCadernoAtual));
-    document.querySelector('.notebook-combine')?.classList.add('is-hidden');
     return;
   }
-  document.querySelector('.notebook-combine')?.classList.remove('is-hidden');
   const pistas = investigacao.listar();
   const deducoes = investigacao.listarDeducoes();
   elementos.conteudoCaderno.replaceChildren();
@@ -1044,8 +1049,8 @@ function renderizarCaderno() {
     const vazio = document.createElement('p');
     vazio.className = 'notebook-empty';
     vazio.textContent = abaCadernoAtual === 'clues'
-      ? 'Nenhuma pista registrada ainda. Examine o local do crime e converse com as pessoas do hotel.'
-      : 'Ainda não há deduções registradas. Combine pistas quando houver informações suficientes.';
+      ? 'Nenhuma pista registrada ainda. Examine os cenários e converse com as pessoas do hotel.'
+      : 'Nenhuma dedução desbloqueada ainda. As conclusões aparecerão aqui automaticamente quando as pistas e conexões necessárias forem descobertas.';
     elementos.conteudoCaderno.appendChild(vazio);
   } else {
     itens.forEach(item => {
@@ -1352,7 +1357,12 @@ function exibirSlidesDesfecho(slides) {
 function exibirSlideDesfecho() {
   const slide = slidesDesfechoAtuais[indiceSlideDesfecho];
   if (!slide) {
+    // O caso termina de verdade: a investigação sai de cena e os créditos
+    // permanecem como tela final até o jogador escolher reiniciar ou sair.
     elementos.encerramento.classList.add('is-hidden');
+    elementos.caderno.classList.add('is-hidden');
+    elementos.acusacao.classList.add('is-hidden');
+    elementos.overlayPausa.classList.add('is-hidden');
     elementos.jogo.classList.add('is-hidden');
     elementos.creditos.classList.remove('is-hidden');
     void elementos.creditos.offsetWidth;
