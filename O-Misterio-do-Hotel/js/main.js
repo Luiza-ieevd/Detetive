@@ -295,6 +295,7 @@ function investigacaoProntaParaAcusacao() {
   return quadro.podeFecharCaso() &&
     quadro.progresso().reconstruido &&
     evidenciasDoCaso.every(item => pistas.has(item.id)) &&
+    pistas.has('contradicao-matteo') &&
     deducoesObrigatorias.every(id => deducoes.has(id));
 }
 
