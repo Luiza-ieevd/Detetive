@@ -136,7 +136,7 @@ const cenarios = {
   },
   'quarto-camilo': {
     nome: 'Quarto de Camilo',
-    imagem: 'assets/cenarios/cena-descoberta/0CB12DA7-24BA-4C49-BAB1-0E22B789639E.jpg',
+    imagem: 'assets/cenarios/cena-descoberta/cena1.jpg',
     descricao: 'O investigador desperta com a movimentação incomum no corredor. No quarto de Camilo, a noite terminou de uma maneira terrível: o músico foi encontrado morto. A partir deste momento, cada pessoa no hotel pode ter algo importante a contar — ou algo a esconder.',
     acessos: ['corredor-superior'],
     andar: 'crime'
@@ -178,17 +178,17 @@ const quadrosCrime = [
   {
     titulo: 'Uma noite interrompida',
     kicker: 'HOTEL BELLADONNA — MADRUGADA',
-    imagem: 'assets/cenarios/cena-descoberta/0CB12DA7-24BA-4C49-BAB1-0E22B789639E.jpg'
+    imagem: 'assets/cenarios/cena-descoberta/cena1.jpg'
   },
   {
-    titulo: 'Margaret',
-    kicker: 'O CHORO QUE ECOA PELOS CORREDORES',
-    fundo: 'linear-gradient(0deg, rgba(8,8,10,.9), rgba(8,8,10,.18)), radial-gradient(ellipse at 70% 35%, rgba(100,67,65,.55), transparent 32%), linear-gradient(120deg, #302329, #111216)'
+    titulo: 'O quarto de Camilo',
+    kicker: 'UMA DESCOBERTA QUE MUDA TUDO',
+    imagem: 'assets/cenarios/cena-descoberta/cena2.PNG'
   },
   {
     titulo: 'Todos sob suspeita',
     kicker: 'NINGUÉM DEIXA O HOTEL',
-    fundo: 'linear-gradient(0deg, rgba(8,8,10,.92), rgba(8,8,10,.2)), radial-gradient(ellipse at 50% 55%, rgba(177,138,82,.18), transparent 45%), linear-gradient(120deg, #292329, #101115)'
+    imagem: 'assets/cenarios/cena-descoberta/cena3.PNG'
   }
 ];
 
@@ -276,7 +276,7 @@ function exibirQuadroCrime() {
   void elementos.cinematic.offsetWidth;
   elementos.cinematic.classList.add('is-changing');
   elementos.cinematicImagem.style.backgroundImage = quadro.fundo ||
-    `linear-gradient(0deg, rgba(10,10,12,.82), rgba(10,10,12,.08) 65%), url("${quadro.imagem}")`;
+    `linear-gradient(0deg, rgba(10,10,12,.48), rgba(10,10,12,.04) 65%), url("${quadro.imagem}")`;
   elementos.cinematicImagem.style.backgroundColor = '#101116';
   elementos.cinematicDescricao.textContent = quadro.descricao || '';
   elementos.cinematicDescricao.classList.toggle('is-hidden', !quadro.descricao);
