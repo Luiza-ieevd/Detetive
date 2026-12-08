@@ -27,7 +27,7 @@ export function relacionar(a,b){
  if(!regra)return {sucesso:false,nova:false,mensagem:'Essas duas informações ainda não formam uma conexão comprovada. Continue investigando e tente outro cruzamento.'};
  const chave=[...regra.pessoas].sort().join('|');
  if(confirmadas.has(chave))return {sucesso:true,nova:false,mensagem:'Essa conexão já está registrada no caderno.'};
- const registro=Object.freeze({id:'relacao-envolvidos-'+chave.replaceAll('|','-'),titulo:regra.titulo,descricao:regra.descricao,pessoas:[...regra.pessoas],categoria:'Relação entre envolvidos',origem:'Cruzamento de depoimentos no caderno'});
+ const registro=Object.freeze({id:'relacao-envolvidos-'+chave.replaceAll('|','-'),titulo:regra.titulo,descricao:regra.descricao,pessoas:[...regra.pessoas].sort(),categoria:'Relação entre envolvidos',origem:'Cruzamento de depoimentos no caderno'});
  confirmadas.set(chave,registro);
  return {sucesso:true,nova:true,registro,mensagem:'Conexão confirmada. Uma nova nota foi adicionada às deduções do caderno.'};
 }
