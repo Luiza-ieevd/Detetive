@@ -1488,3 +1488,17 @@ button:focus-visible {
     background-size: cover;
   }
 }
+
+
+/* Quadro de envolvidos e reconstrução do caso */
+.notebook-board-intro{color:var(--muted,#b9b1a8);line-height:1.6;margin:0 0 16px}
+.notebook-board-progress{color:#c6a36e;font-size:.76rem;font-weight:700;letter-spacing:.12em;margin:0 0 14px}
+.notebook-pair-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.notebook-pair-controls select{min-width:0;width:100%;border:1px solid rgba(198,163,110,.35);border-radius:6px;background:#211f20;color:#f1e9df;padding:12px;font:inherit}
+.notebook-pair-controls button{grid-column:1/-1}
+.notebook-connection-list{display:grid;gap:10px}
+.notebook-connection-entry{border-left:2px solid #b58b58}
+.notebook-close-case{width:100%;margin-top:18px}
+.notebook-close-case:disabled,.notebook-pair-controls button:disabled{cursor:not-allowed;opacity:.42}
+.notebook-combine.is-hidden{display:none}
+@media(max-width:560px){.notebook-pair-controls{grid-template-columns:1fr}.notebook-pair-controls button{grid-column:auto}}
