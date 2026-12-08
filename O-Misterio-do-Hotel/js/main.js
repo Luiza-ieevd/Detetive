@@ -295,7 +295,7 @@ function configurarRoteiroFinal() {
 }
 function registrarEvidenciaDoCaso(id) {
   const evidencia = evidenciasDoCaso.find(item => item.id === id);
-  if (!evidencia) return;
+  if (!evidencia) return null;
   const resultado = investigacao.registrar(evidencia);
   if (resultado.nova) {
     const ids = new Set(investigacao.listar().map(item => item.id));
@@ -311,8 +311,42 @@ function registrarEvidenciaDoCaso(id) {
       }
     });
     if (!elementos.caderno.classList.contains('is-hidden')) renderizarCaderno();
-    atualizarObjetivo();
+    atualizarObjetivo('NOVA PISTA REGISTRADA: ' + evidencia.titulo);
   }
+  return resultado;
+}
+
+function mostrarPistaEncontrada(pista) {
+  if (!pista) return;
+  const cartao = document.createElement('article');
+  cartao.className = 'evidence-reveal';
+
+  const topo = document.createElement('div');
+  topo.className = 'evidence-reveal-heading';
+
+  const categoria = document.createElement('span');
+  categoria.className = 'evidence-reveal-category';
+  categoria.textContent = pista.categoria || 'Pista';
+
+  const titulo = document.createElement('h4');
+  titulo.textContent = pista.titulo || 'Nova informação';
+
+  const descricao = document.createElement('p');
+  descricao.textContent = pista.descricao || 'A informação foi registrada no caderno.';
+
+  const origem = document.createElement('small');
+  origem.textContent = pista.origem ? 'REGISTRADO EM: ' + pista.origem : 'REGISTRADO NO CADERNO';
+
+  const fechar = document.createElement('button');
+  fechar.type = 'button';
+  fechar.className = 'evidence-reveal-close';
+  fechar.textContent = 'FECHAR';
+  fechar.addEventListener('click', () => cartao.remove());
+
+  topo.append(categoria, fechar);
+  cartao.append(topo, titulo, descricao, origem);
+  elementos.acoes.prepend(cartao);
+  cartao.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 function investigacaoProntaParaAcusacao() {
   const pistas = new Set(investigacao.listar().map(item => item.id));
@@ -884,12 +918,21 @@ function desenharAcoesDaCena(idCena) {
       botao.className = 'action-button action-button-primary';
       botao.textContent = item.acao;
       botao.addEventListener('click', () => {
-        registrarEvidenciaDoCaso(item.id);
+        const resultado = registrarEvidenciaDoCaso(item.id);
         desenharAcoesDaCena(cenaAtual);
-
+        mostrarPistaEncontrada(resultado?.pista || investigacao.obterPista(item.id));
       });
       elementos.acoes.appendChild(botao);
     });
+
+    evidenciasDoCaso
+      .filter(item => item.cena === idCena && investigacao.temPista(item.id))
+      .forEach(item => {
+        const status = document.createElement('p');
+        status.className = 'evidence-found-note';
+        status.textContent = '✓ PISTA REGISTRADA NO CADERNO: ' + item.titulo;
+        elementos.acoes.appendChild(status);
+      });
     if (idCena === 'recepcao') {
       const notaFinal = document.createElement('span');
       notaFinal.className = 'action-note';
@@ -919,11 +962,11 @@ function examinarLocalDoCrime() {
     desbloqueadaEm: 'Após a sequência cinematográfica do crime'
   });
   desenharAcoesDaCena(cenaAtual);
-  abrirCaderno();
+  mostrarPistaEncontrada(resultado.pista);
   elementos.retornoAnalise.textContent = resultado.nova
     ? 'Nova informação registrada no caderno.'
     : 'Essa informação já está registrada.';
-  atualizarObjetivo();
+  atualizarObjetivo('CENA REGISTRADA — CONTINUE EXAMINANDO O QUARTO');
 }
 
 function abrirCaderno() {
