@@ -2068,3 +2068,70 @@ button:focus-visible {
     max-height: 48dvh;
   }
 }
+
+
+/* Retorno visível quando uma evidência é examinada */
+.evidence-reveal {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 14px;
+  padding: 16px 18px;
+  border: 1px solid rgba(177,138,82,.72);
+  border-left: 3px solid var(--gold);
+  background: linear-gradient(115deg, rgba(43,34,31,.98), rgba(25,24,25,.98));
+  color: var(--paper);
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  animation: evidence-reveal-in .28s ease-out both;
+}
+.evidence-reveal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.evidence-reveal-category {
+  color: var(--gold);
+  font-size: .58rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.evidence-reveal h4 {
+  margin: 7px 0;
+  color: #f0dfc3;
+  font: 600 1.35rem 'Cormorant Garamond', serif;
+}
+.evidence-reveal p {
+  margin: 0 0 10px;
+  color: rgba(244,235,219,.9);
+  font-size: .82rem;
+  line-height: 1.6;
+}
+.evidence-reveal small {
+  color: rgba(210,194,165,.7);
+  font-size: .56rem;
+  letter-spacing: .1em;
+}
+.evidence-reveal-close {
+  border: 1px solid rgba(177,138,82,.45);
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--beige);
+  cursor: pointer;
+  font-size: .56rem;
+  letter-spacing: .1em;
+}
+.evidence-found-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: #d9c39c;
+  font-size: .65rem;
+  letter-spacing: .06em;
+}
+@keyframes evidence-reveal-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 700px) {
+  .evidence-reveal { padding: 13px; }
+  .evidence-reveal p { font-size: .76rem; }
+}
