@@ -1027,10 +1027,10 @@ function fecharCaderno() {
 function renderizarCaderno() {
   const combinadorDePistas = document.querySelector('.notebook-combine');
   if (combinadorDePistas) {
-    // O cruzamento de pessoas existe somente na aba Envolvidos.
-    // A aba Deduções é um painel de leitura: suas conclusões são liberadas
-    // automaticamente quando as pistas necessárias são registradas.
-    combinadorDePistas.classList.toggle('is-hidden', abaCadernoAtual !== 'clues');
+    // Não existe mais seleção manual de pares de pistas.
+    // Evidências liberam deduções automaticamente; pares de pessoas são
+    // cruzados exclusivamente na aba Envolvidos.
+    combinadorDePistas.classList.add('is-hidden');
   }
   if (abaCadernoAtual === 'connections') {
     renderizarQuadroDeEnvolvidos();
@@ -1045,6 +1045,17 @@ function renderizarCaderno() {
   });
 
   const itens = abaCadernoAtual === 'clues' ? pistas : deducoes;
+  if (abaCadernoAtual === 'clues') {
+    const orientacao = document.createElement('p');
+    orientacao.className = 'notebook-board-intro';
+    orientacao.textContent = 'Examine os locais para registrar evidências. As deduções surgem automaticamente quando as pistas necessárias são encontradas. Para cruzar relatos de personagens, use a aba Envolvidos.';
+    elementos.conteudoCaderno.appendChild(orientacao);
+  } else if (abaCadernoAtual === 'deductions') {
+    const orientacao = document.createElement('p');
+    orientacao.className = 'notebook-board-intro';
+    orientacao.textContent = 'Estas conclusões são montadas automaticamente a partir das evidências e das conexões confirmadas na aba Envolvidos. Consulte o roteiro abaixo para acompanhar o que falta antes da acusação.';
+    elementos.conteudoCaderno.appendChild(orientacao);
+  }
   if (!itens.length) {
     const vazio = document.createElement('p');
     vazio.className = 'notebook-empty';
