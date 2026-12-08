@@ -187,6 +187,7 @@ const deducoesFinais = [
   { id: 'deducao-acesso-matteo', titulo: 'O acesso: a chave sem devolução', categoria: 'Conclusão investigativa', descricao: 'O registro incompleto da chave-mestra, somado à circulação fora da rotina, demonstra que Matteo teve oportunidade de chegar ao quarto sem chamar a atenção dos hóspedes. O acesso, isoladamente, não prova autoria; precisa ser lido com o motivo e os demais vestígios.', origem: 'Registro da chave + folha de serviço + relato de Thomas' },
   { id: 'deducao-rota-jardim', titulo: 'A rota: a passagem lateral', categoria: 'Conclusão investigativa', descricao: 'O barro da passagem lateral coincide com o vestígio na escada de serviço. Isso explica como alguém poderia evitar a recepção depois de subir ao andar dos quartos. O caminho confirma a movimentação, não a identidade de quem o percorreu.', origem: 'Barro do jardim + registros de circulação' }
 ];
+let roteiroInteracoesRegistrado = false;
 const deducoesObrigatorias = [
   'relacao-envolvidos-danni-donna',
   'relacao-envolvidos-jaqueline-matteo',
@@ -218,6 +219,54 @@ function configurarRoteiroFinal() {
     ]
   });
   retornoAposAcusacaoErrada = () => {};
+  if (!roteiroInteracoesRegistrado) {
+    [
+      {
+        id: 'pergunta-margaret-bilhete', personagem: 'margaret',
+        texto: 'Camilo comentou alguma coisa sobre os registros do hotel?',
+        resposta: 'Comentou, sim. Alguns dias antes, ele disse que havia encontrado cobranças estranhas entre as despesas da equipe. Não queria me preocupar e prometeu resolver depois da apresentação. Naquela noite, parecia decidido a conversar com alguém.'
+      },
+      {
+        id: 'pergunta-jaqueline-chave', personagem: 'jaqueline',
+        texto: 'Quem teve acesso à chave-mestra naquela noite?',
+        resposta: 'Matteo pediu a chave dizendo que precisava conferir uma porta do andar superior. Eu anotei a retirada, mas não me lembro de ter recebido a assinatura de devolução. Na correria da recepção, achei que ele tivesse resolvido isso com a coordenação.'
+      },
+      {
+        id: 'pergunta-thomas-pasta', personagem: 'thomas',
+        texto: 'Você reconhece a pasta que viu no corredor?',
+        resposta: 'Era a pasta rígida usada para guardar os registros da equipe. Vi Matteo carregando algo parecido, embora ele tivesse dito que já estava encerrando o expediente. Não quis questionar na hora.'
+      },
+      {
+        id: 'pergunta-matteo-livro', personagem: 'matteo',
+        texto: 'O que pode dizer sobre as despesas de manutenção?',
+        resposta: 'Eu organizo dezenas de registros. Se há algum erro, pode ser de preenchimento. Não tenho motivo para esconder um livro de despesas e Camilo não entendia como a administração funciona.'
+      }
+    ].forEach(pergunta => interrogatorio.registrarPergunta({
+      ...pergunta,
+      requerPistas: pergunta.id === 'pergunta-margaret-bilhete' ? ['bilhete-camilo']
+        : pergunta.id === 'pergunta-jaqueline-chave' ? ['registro-chave']
+        : pergunta.id === 'pergunta-thomas-pasta' ? ['relato-thomas']
+        : [],
+      requerDeducoes: pergunta.id === 'pergunta-matteo-livro' ? ['deducao-motivo-financeiro'] : []
+    }));
+    confronto.registrarConfronto({
+      id: 'confronto-matteo-caixa',
+      personagem: 'matteo',
+      texto: 'Apresentar o livro de despesas adulterado',
+      evidenciaId: 'livro-caixa',
+      requerPistas: ['bilhete-camilo'],
+      requerDeducoes: ['deducao-motivo-financeiro'],
+      resposta: 'Matteo examina os lançamentos e perde a segurança. Diz que Camilo não tinha o direito de mexer nos registros, depois admite que retirou objetos do estoque e falsificou despesas para cobrir os desaparecimentos. Insiste que foi apenas uma fraude administrativa — mas não consegue explicar por que levou a chave-mestra naquela noite.',
+      registro: {
+        id: 'contradicao-matteo',
+        titulo: 'Matteo admite a fraude, mas omite a visita ao quarto',
+        categoria: 'Contradição em interrogatório',
+        descricao: 'Confrontado com o livro de despesas, Matteo admite ter falsificado lançamentos e desviado objetos. Ainda nega ter procurado Camilo na noite do crime, apesar do bilhete, da chave sem devolução e do relato de Thomas.',
+        origem: 'Confronto com Matteo'
+      }
+    });
+    roteiroInteracoesRegistrado = true;
+  }
 }
 function registrarEvidenciaDoCaso(id) {
   const evidencia = evidenciasDoCaso.find(item => item.id === id);
