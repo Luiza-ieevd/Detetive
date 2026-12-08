@@ -528,6 +528,7 @@ function iniciarPrimeiraNoite() {
   interrogatorio.reiniciar();
   confronto.reiniciar();
   desfecho.reiniciarTentativas();
+  roteiroInteracoesRegistrado = false;
   configurarRoteiroFinal();
   atualizarObjetivo();
   carregarCena('recepcao');
