@@ -1507,3 +1507,51 @@ button:focus-visible {
 .character-sprite, .character-sprite.is-new-sprite { height: 92%; max-height: 92%; width: auto; max-width: 42%; object-fit: contain; object-position: center bottom; }
 .cinematic-image { background-position: center center; background-size: contain; background-repeat: no-repeat; background-color: #101116; }
 @media (max-width:700px) { .character-sprite, .character-sprite.is-new-sprite { height: 52%; max-height: 52%; max-width: 48%; } }
+
+
+/* Caderno: progresso visual e notas produzidas pelos cruzamentos */
+.notebook-progress-track {
+  width: 100%;
+  height: 5px;
+  margin: -5px 0 16px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(210,194,165,.14);
+}
+.notebook-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #76533c, #d0ad78);
+  transition: width .35s ease;
+}
+.notebook-board-status {
+  margin: 0 0 13px;
+  color: rgba(232,220,197,.78);
+  font: italic 1rem 'Cormorant Garamond', serif;
+  line-height: 1.5;
+}
+.notebook-board-status.is-success { color: #c6d0b0; }
+.notebook-board-status.is-warning { color: #dfb18e; }
+.notebook-connection-entry { border-left: 2px solid var(--gold); }
+.notebook-connection-entry small {
+  display: block;
+  margin-top: 9px;
+  color: rgba(210,194,165,.62);
+  font-size: .58rem;
+  letter-spacing: .09em;
+}
+.notebook-reconstruction {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(177,138,82,.35);
+}
+.notebook-reconstruction > h3 {
+  margin: 0 0 4px;
+  color: var(--gold);
+  font-size: .68rem;
+  letter-spacing: .13em;
+}
+.notebook-pair-controls button:disabled { opacity: .42; cursor: not-allowed; }
